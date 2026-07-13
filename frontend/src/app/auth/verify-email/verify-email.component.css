@@ -1,0 +1,95 @@
+:host {
+  --rojo: #B00020;
+  --rojo-deep: #7A0018;
+  display: block;
+}
+
+.verify-page {
+  align-items: center;
+  background: var(--rojo-deep);
+  display: flex;
+  font-family: 'Source Sans 3', sans-serif;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 24px;
+}
+
+.verify-card {
+  animation: slideUp 0.5s ease both;
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 32px 80px rgba(0,0,0,0.35);
+  max-width: 400px;
+  padding: 2.5rem 2.25rem 2rem;
+  width: 100%;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.verify-body {
+  text-align: center;
+}
+
+.verify-icon {
+  align-items: center;
+  border-radius: 50%;
+  display: flex;
+  height: 64px;
+  justify-content: center;
+  margin: 0 auto 1.25rem;
+  width: 64px;
+}
+
+.verify-icon.spin {
+  border: 3px solid #fdeaed;
+  border-top-color: var(--rojo);
+}
+
+.verify-success {
+  background: #2e7d32;
+}
+
+.verify-error {
+  background: var(--rojo);
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+h3 {
+  color: #1a1a1a;
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0 0 0.5rem;
+}
+
+p {
+  color: #595959;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin: 0 0 1.5rem;
+}
+
+.btn {
+  background: var(--rojo);
+  border: none;
+  border-radius: 40px;
+  color: #fff;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.7rem 2rem;
+  transition: background 0.2s;
+}
+
+.btn:hover {
+  background: var(--rojo-deep);
+}

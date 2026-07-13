@@ -1,0 +1,732 @@
+<main class="employee-page">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 72 72" fill="none" aria-hidden="true">
+        <rect width="72" height="72" rx="14" fill="#8B0B1F"/>
+        <rect x="0" width="14" height="72" fill="#C8102E" opacity="0.5"/>
+        <rect x="58" width="14" height="72" fill="#C8102E" opacity="0.5"/>
+        <rect x="12" y="18" width="8" height="30" rx="2" fill="#fff"/>
+        <rect x="22" y="22" width="5" height="26" rx="1.5" fill="#f5c6c6"/>
+        <rect x="29" y="20" width="6" height="28" rx="2" fill="#fff"/>
+        <rect x="37" y="18" width="8" height="30" rx="2" fill="#f5c6c6"/>
+        <rect x="47" y="22" width="5" height="26" rx="1.5" fill="#fff"/>
+        <rect x="54" y="20" width="6" height="28" rx="1.5" fill="#f5c6c6"/>
+        <rect x="10" y="50" width="52" height="3" fill="#fff"/>
+      </svg>
+      <div>
+        <h1>BNP</h1>
+        <p>Mesa de atencion</p>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button type="button" [class.active]="activeModule === 'operaciones'" (click)="setModule('operaciones')">Operaciones</button>
+      <button type="button" [class.active]="activeModule === 'reservas'" (click)="setModule('reservas')">Reservas</button>
+      <button type="button" [class.active]="activeModule === 'envios'" (click)="setModule('envios')">Envios</button>
+      <button type="button" [class.active]="activeModule === 'prestamos'" (click)="setModule('prestamos')">Préstamos</button>
+      <button type="button" [class.active]="activeModule === 'devoluciones'" (click)="setModule('devoluciones')">Devoluciones</button>
+      <button type="button" [class.active]="activeModule === 'multas'" (click)="setModule('multas')">Multas</button>
+    </nav>
+
+    <button type="button" class="logout" (click)="logout()">Cerrar sesion</button>
+  </aside>
+
+  <section class="workspace">
+    <header class="topbar" [class.account-topbar]="activeModule === 'cuenta'">
+      <div>
+        <ng-container *ngIf="activeModule !== 'cuenta'">
+          <p class="eyebrow">Panel de empleado</p>
+          <h2>Gestion operativa de biblioteca</h2>
+        </ng-container>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="employee-chip" (click)="setModule('cuenta')" [class.active]="activeModule === 'cuenta'">
+          <span class="employee-avatar">{{ employeeInitials }}</span>
+          <span>{{ employeeShortName }}</span>
+        </button>
+        <div class="date">{{ today | date:'dd/MM/yyyy' }}</div>
+      </div>
+    </header>
+
+    <section class="metrics" *ngIf="activeModule !== 'cuenta'">
+      <article>
+        <span>Libros registrados</span>
+        <strong>{{ books.length }}</strong>
+      </article>
+      <article>
+        <span>Libros disponibles</span>
+        <strong>{{ availableBooksCount }}</strong>
+      </article>
+      <article>
+        <span>Ejemplares disponibles</span>
+        <strong>{{ availableCopiesCount }}</strong>
+      </article>
+      <article>
+        <span>Ejemplares registrados</span>
+        <strong>{{ totalCopiesCount }}</strong>
+      </article>
+      <article>
+        <span>Libros prestados</span>
+        <strong>{{ activeLoansCount }}</strong>
+      </article>
+      <article>
+        <span>Categorías disponibles</span>
+        <strong>{{ categories.length }}</strong>
+      </article>
+    </section>
+
+    <section class="account-panel" *ngIf="activeModule === 'cuenta'">
+      <div class="account-hero">
+        <div class="account-avatar-large">{{ employeeInitials }}</div>
+        <div>
+          <p class="eyebrow">Mi cuenta</p>
+          <h3>{{ employeeShortName }}</h3>
+          <span>Empleado BNP</span>
+        </div>
+      </div>
+
+      <p *ngIf="accountError" class="error">{{ accountError }}</p>
+      <p *ngIf="accountSuccess" class="success">{{ accountSuccess }}</p>
+
+      <div class="account-card">
+        <div class="account-card-title">
+          <div>
+            <p class="eyebrow">Perfil</p>
+            <h3>Información del empleado</h3>
+          </div>
+        </div>
+
+        <div class="account-grid">
+          <label>
+            Nombres
+            <div class="account-input-wrap">
+              <span class="account-input-icon">N</span>
+              <input type="text" [(ngModel)]="accountFirstname">
+            </div>
+          </label>
+          <label>
+            Apellidos
+            <div class="account-input-wrap">
+              <span class="account-input-icon">A</span>
+              <input type="text" [(ngModel)]="accountLastname">
+            </div>
+          </label>
+          <label>
+            DNI / documento
+            <div class="account-input-wrap">
+              <span class="account-input-icon">ID</span>
+              <input type="text" [value]="accountDocument" readonly>
+            </div>
+          </label>
+          <label>
+            Correo electronico
+            <div class="account-input-wrap">
+              <span class="account-input-icon">@</span>
+              <input type="email" [(ngModel)]="accountEmail">
+            </div>
+          </label>
+          <label class="account-field-wide">
+            Teléfono
+            <div class="account-input-wrap">
+              <span class="account-input-icon">T</span>
+              <input type="tel" [(ngModel)]="accountPhone">
+            </div>
+          </label>
+        </div>
+
+        <div class="account-actions">
+          <button type="button" class="ghost" (click)="resetAccountForm()">Cancelar</button>
+          <button type="button" class="primary-action account-action" (click)="saveAccount()" [disabled]="savingAccount">
+            {{ savingAccount ? 'Guardando...' : 'Guardar cambios' }}
+          </button>
+        </div>
+      </div>
+
+      <div class="account-card">
+        <div class="account-card-title">
+          <div>
+            <p class="eyebrow">Seguridad</p>
+            <h3>Cambiar contraseña</h3>
+            <span>Usa una contraseña de al menos 8 caracteres.</span>
+          </div>
+        </div>
+
+        <div class="account-grid">
+          <label>
+            Contraseña actual
+            <input type="password" [(ngModel)]="currentPassword" autocomplete="current-password">
+          </label>
+          <label>
+            Nueva contraseña
+            <input type="password" [(ngModel)]="newPassword" placeholder="Mínimo 8 caracteres" autocomplete="new-password">
+          </label>
+          <label>
+            Confirmar contraseña
+            <input type="password" [(ngModel)]="confirmPassword" placeholder="Repite la contraseña" autocomplete="new-password">
+          </label>
+        </div>
+
+        <p *ngIf="passwordError" class="error">{{ passwordError }}</p>
+        <p *ngIf="passwordSuccess" class="success">{{ passwordSuccess }}</p>
+
+        <button type="button" class="primary-action account-action" (click)="changePassword()" [disabled]="savingPassword">
+          {{ savingPassword ? 'Actualizando...' : 'Actualizar contraseña' }}
+        </button>
+      </div>
+    </section>
+
+    <section class="delivery-desk" *ngIf="activeModule === 'reservas'">
+      <div class="form-header">
+        <div>
+          <p class="eyebrow">Atencion al usuario</p>
+          <h3>{{ selectedReservationUser ? 'Reservas de ' + selectedReservationUser.nombre + ' ' + selectedReservationUser.apellido : 'Confirmación de reservas' }}</h3>
+        </div>
+        <button type="button" class="ghost" *ngIf="selectedReservationUser" (click)="clearUserSelection()">Volver</button>
+      </div>
+
+      <p *ngIf="reservationLoadError" class="error">{{ reservationLoadError }}</p>
+
+      <div class="user-reservation-list" *ngIf="!selectedReservationUser">
+        <label class="return-user-search">
+          Buscar usuario
+          <input
+            type="search"
+            [(ngModel)]="reservationUserSearch"
+            placeholder="Nombre, apellido o DNI"
+          >
+        </label>
+
+        <p class="empty" *ngIf="usersWithReservations.length === 0 && !loadingUsersWithReservations">
+          No hay usuarios con reservas pendientes.
+        </p>
+        <p class="empty" *ngIf="usersWithReservations.length > 0 && filteredReservationUsers.length === 0 && !loadingUsersWithReservations">
+          No se encontraron usuarios con esa búsqueda.
+        </p>
+        <p class="empty" *ngIf="loadingUsersWithReservations">Cargando usuarios...</p>
+
+        <div class="user-card" *ngFor="let user of filteredReservationUsers" (click)="selectUserReservations(user)">
+          <strong>{{ user.nombre }} {{ user.apellido }}</strong>
+          <span>DNI: {{ user.numeroDocumento }}</span>
+        </div>
+      </div>
+
+      <div class="loan-table" *ngIf="selectedReservationUser && reservationRows.length > 0">
+        <div class="loan-row loan-row-head">
+          <span>Libro</span>
+          <span>Código de barras</span>
+          <span>Tipo</span>
+          <span>Estado</span>
+          <span>Acción</span>
+        </div>
+
+        <div class="loan-row" *ngFor="let loan of reservationRows">
+          <span>
+            <strong>{{ loan.titulo }}</strong>
+            <small>{{ loan.autor || 'Autor no registrado' }}</small>
+          </span>
+          <span>{{ loan.codigoBarras }}</span>
+          <span>{{ formatLoanType(loan.tipoPrestamo) }}</span>
+          <span class="status" [class.off]="!isActiveReservation(loan)">{{ displayStatus(loan) }}</span>
+          <span>
+            <button
+              *ngIf="isActiveReservation(loan)"
+              type="button"
+              class="mini-action"
+              (click)="confirmReservation(loan)"
+              [disabled]="deliveringLoanId === loan.idReserva">
+              {{ deliveringLoanId === loan.idReserva ? 'Confirmando...' : (loan.tipoPrestamo === 'DELIVERY' ? 'Entregar al repartidor' : 'Confirmar entrega') }}
+            </button>
+            <button
+              *ngIf="canCancelReservation(loan)"
+              type="button"
+              class="mini-action danger-mini"
+              (click)="cancelReservation(loan)"
+              [disabled]="cancellingReservationId === loan.idReserva">
+              {{ cancellingReservationId === loan.idReserva ? 'Cancelando...' : 'Cancelar' }}
+            </button>
+            <span *ngIf="!isActiveReservation(loan)" class="muted-action">Sin acción</span>
+          </span>
+        </div>
+      </div>
+
+      <p class="empty" *ngIf="selectedReservationUser && reservationRows.length === 0 && !loadingUserLoans">
+        No se encontraron prestamos o reservas para este usuario.
+      </p>
+      <p class="empty" *ngIf="selectedReservationUser && loadingUserLoans">Cargando préstamos del usuario...</p>
+    </section>
+
+    <section class="delivery-desk" *ngIf="activeModule === 'envios'">
+      <div class="form-header">
+        <div>
+          <p class="eyebrow">Envios</p>
+          <h3>Deliverys aprobados</h3>
+        </div>
+        <button type="button" class="ghost" (click)="loadEnvios()" [disabled]="loadingEnvios">
+          {{ loadingEnvios ? 'Actualizando...' : 'Actualizar' }}
+        </button>
+      </div>
+
+      <p *ngIf="envioError" class="error">{{ envioError }}</p>
+
+      <div class="shipment-table" *ngIf="envios.length > 0">
+        <div class="shipment-row shipment-row-head">
+          <span>Usuario</span>
+          <span>Libro</span>
+          <span>Dirección</span>
+          <span>Repartidor</span>
+          <span>Fecha</span>
+          <span>Estado</span>
+        </div>
+
+        <div class="shipment-row" *ngFor="let envio of envios">
+          <span>
+            <strong>{{ envio.usuario || 'Usuario' }}</strong>
+            <small>{{ envio.telefono || 'Sin teléfono' }}</small>
+          </span>
+          <span>
+            <strong>{{ envio.titulo }}</strong>
+            <small>{{ envio.codigoBarras }}</small>
+          </span>
+          <span>
+            <strong>{{ envio.direccion }}</strong>
+            <small>{{ envio.distrito }} - {{ envio.ciudad }}</small>
+            <small *ngIf="envio.referencia">{{ envio.referencia }}</small>
+          </span>
+          <span>
+            <strong>{{ envio.repartidor || 'Sin asignar' }}</strong>
+            <small>Asignado</small>
+          </span>
+          <span>{{ envio.fechaEntrega ? (envio.fechaEntrega | date:'dd/MM/yyyy HH:mm') : 'Sin fecha' }}</span>
+          <span class="status" [class.off]="envio.estado === 'PAGADO'">{{ formatDeliveryStatus(envio.estado) }}</span>
+        </div>
+      </div>
+
+      <p class="empty" *ngIf="!loadingEnvios && envios.length === 0 && !envioError">
+        No hay envios aprobados por atender.
+      </p>
+      <p class="empty" *ngIf="loadingEnvios">Cargando envios...</p>
+    </section>
+
+    <section class="delivery-desk" *ngIf="activeModule === 'prestamos'">
+      <div class="form-header">
+        <div>
+          <p class="eyebrow">Préstamos</p>
+          <h3>Préstamos realizados</h3>
+        </div>
+        <button type="button" class="ghost" (click)="loadEmployeeLoans()" [disabled]="loadingEmployeeLoans">
+          {{ loadingEmployeeLoans ? 'Actualizando...' : 'Actualizar' }}
+        </button>
+      </div>
+
+      <p *ngIf="employeeLoanError" class="error">{{ employeeLoanError }}</p>
+
+      <section class="loan-calendar" *ngIf="employeeLoans.length > 0">
+        <div class="calendar-panel">
+          <div class="calendar-toolbar">
+            <button type="button" class="ghost compact" (click)="previousLoanMonth()">&lt;</button>
+            <strong>{{ loanCalendarMonthLabel }}</strong>
+            <button type="button" class="ghost compact" (click)="nextLoanMonth()">&gt;</button>
+          </div>
+
+          <div class="calendar-grid calendar-weekdays">
+            <span *ngFor="let day of weekDays">{{ day }}</span>
+          </div>
+
+          <div class="calendar-grid">
+            <button
+              type="button"
+              class="calendar-day"
+              *ngFor="let day of loanCalendarDays"
+              [class.muted]="!day.inMonth"
+              [class.today]="day.isToday"
+              [class.selected]="day.isSelected"
+              [class.has-loans]="day.total > 0"
+              (click)="selectLoanDate(day)"
+            >
+              <span>{{ day.dayNumber }}</span>
+              <small *ngIf="day.total > 0">{{ day.total }}</small>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div class="table-filter-summary" *ngIf="employeeLoans.length > 0">
+        <span>{{ selectedLoanDateLabel }}</span>
+        <strong>{{ loansForSelectedDate.length }} préstamo{{ loansForSelectedDate.length === 1 ? '' : 's' }}</strong>
+      </div>
+
+      <div class="loan-table" *ngIf="employeeLoans.length > 0 && loansForSelectedDate.length > 0">
+        <div class="loan-row loan-row-head">
+          <span>Libro</span>
+          <span>Código de barras</span>
+          <span>Tipo</span>
+          <span>Vence</span>
+          <span>Estado</span>
+        </div>
+
+        <div class="loan-row employee-loan-row" *ngFor="let loan of loansForSelectedDate">
+          <span>
+            <strong>{{ loan.titulo }}</strong>
+            <small>{{ loan.autor || 'Autor no registrado' }}</small>
+          </span>
+          <span>{{ loan.codigoBarras }}</span>
+          <span>{{ formatLoanType(loan.tipoPrestamo) }}</span>
+          <span>{{ loan.fechaLimite | date:'dd/MM/yyyy' }}</span>
+          <span class="status" [class.off]="!isLoanDelivered(loan)">{{ displayLoanStatus(loan) }}</span>
+        </div>
+      </div>
+
+      <p class="empty" *ngIf="employeeLoans.length > 0 && loansForSelectedDate.length === 0">
+        No hay préstamos registrados en la fecha seleccionada.
+      </p>
+
+      <p class="empty" *ngIf="!loadingEmployeeLoans && employeeLoans.length === 0 && !employeeLoanError">
+        Todavía no tienes préstamos realizados.
+      </p>
+      <p class="empty" *ngIf="loadingEmployeeLoans">Cargando préstamos realizados.</p>
+    </section>
+
+    <section class="delivery-desk" *ngIf="activeModule === 'devoluciones'">
+      <div class="form-header">
+        <div>
+          <p class="eyebrow">Devoluciones</p>
+          <h3>{{ selectedReturnUser ? 'Préstamos de ' + selectedReturnUser.nombre + ' ' + selectedReturnUser.apellido : 'Registrar devolución' }}</h3>
+        </div>
+        <button type="button" class="ghost" *ngIf="!selectedReturnUser" (click)="sendReminders()" [disabled]="sendingReminders">
+          {{ sendingReminders ? 'Enviando...' : 'Enviar recordatorios' }}
+        </button>
+        <button type="button" class="ghost" *ngIf="selectedReturnUser" (click)="clearReturnUserSelection()">Volver</button>
+      </div>
+
+      <p *ngIf="returnLoadError" class="error">{{ returnLoadError }}</p>
+
+      <div class="user-reservation-list" *ngIf="!selectedReturnUser">
+        <label class="return-user-search">
+          Buscar usuario
+          <input
+            type="search"
+            [(ngModel)]="returnUserSearch"
+            placeholder="Nombre, apellido o DNI"
+          >
+        </label>
+
+        <p class="empty" *ngIf="returnUsers.length === 0 && !loadingReturnUsers">
+          No hay usuarios con préstamos activos.
+        </p>
+        <p class="empty" *ngIf="returnUsers.length > 0 && filteredReturnUsers.length === 0 && !loadingReturnUsers">
+          No se encontraron usuarios con esa búsqueda.
+        </p>
+        <p class="empty" *ngIf="loadingReturnUsers">Cargando usuarios...</p>
+
+        <div class="user-card" *ngFor="let user of filteredReturnUsers" (click)="selectReturnUser(user)">
+          <strong>{{ user.nombre }} {{ user.apellido }}</strong>
+          <span>DNI: {{ user.numeroDocumento }}</span>
+        </div>
+      </div>
+
+      <label class="return-user-search return-book-search" *ngIf="selectedReturnUser && returnLoans.length > 0">
+        Buscar libro
+        <input
+          type="search"
+          [(ngModel)]="returnBookSearch"
+          placeholder="Título, autor, código o tipo"
+        >
+      </label>
+
+      <div class="loan-table" *ngIf="selectedReturnUser && returnLoans.length > 0 && filteredReturnLoans.length > 0">
+        <div class="loan-row loan-row-head">
+          <span>Libro</span>
+          <span>Código de barras</span>
+          <span>Tipo</span>
+          <span>Vence</span>
+          <span>Tiempo restante</span>
+          <span>Acción</span>
+        </div>
+
+        <div class="loan-row employee-loan-row" *ngFor="let loan of filteredReturnLoans">
+          <span>
+            <strong>{{ loan.titulo }}</strong>
+            <small>{{ loan.autor || 'Autor no registrado' }}</small>
+          </span>
+          <span>{{ loan.codigoBarras }}</span>
+          <span>{{ formatLoanType(loan.tipoPrestamo) }}</span>
+          <span>{{ loan.fechaLimite | date:'dd/MM/yyyy' }}</span>
+          <span class="status" [class.off]="isOverdue(loan)">{{ remainingTime(loan) }}</span>
+          <button type="button" class="mini-action" (click)="selectReturnLoan(loan)">Seleccionar</button>
+        </div>
+      </div>
+
+      <p class="empty" *ngIf="selectedReturnUser && returnLoans.length > 0 && filteredReturnLoans.length === 0 && !loadingReturnUserLoans">
+        No se encontraron libros con esa búsqueda.
+      </p>
+
+      <p class="empty" *ngIf="selectedReturnUser && returnLoans.length === 0 && !loadingReturnUserLoans">
+        No hay préstamos activos para este usuario.
+      </p>
+      <p class="empty" *ngIf="selectedReturnUser && loadingReturnUserLoans">Cargando préstamos del usuario...</p>
+
+      <div class="return-form" *ngIf="selectedReturnLoan">
+        <div class="form-header">
+          <div>
+            <p class="eyebrow">Préstamo seleccionado</p>
+            <h3>{{ selectedReturnLoan.titulo }}</h3>
+          </div>
+          <span class="desk-badge">{{ selectedReturnLoan.codigoBarras }}</span>
+        </div>
+
+        <div class="form-grid">
+          <label>
+            Estado del libro
+            <select [(ngModel)]="returnBookState">
+              <option value="BUENO">BUENO</option>
+              <option value="ATRASADO">ATRASADO</option>
+              <option value="DAÑADO">DAÑADO</option>
+              <option value="PERDIDO">PERDIDO</option>
+            </select>
+          </label>
+          <label>
+            Observacion
+            <input type="text" [(ngModel)]="returnObservation" placeholder="">
+          </label>
+        </div>
+
+        <p *ngIf="returnSearchMessage" class="success">{{ returnSearchMessage }}</p>
+        <p *ngIf="returnSearchError" class="error">{{ returnSearchError }}</p>
+
+        <button
+          type="button"
+          class="primary-action"
+          (click)="registerReturn()"
+          [disabled]="returningLoanId === (selectedReturnLoan.idEjemplar || selectedReturnLoan.idPrestamo)">
+          {{ returningLoanId === (selectedReturnLoan.idEjemplar || selectedReturnLoan.idPrestamo) ? 'Registrando...' : 'Registrar devolución' }}
+        </button>
+      </div>
+    </section>
+
+    <section class="delivery-desk" *ngIf="activeModule === 'multas'">
+      <div class="form-header">
+        <div>
+          <p class="eyebrow">Multas</p>
+          <h3>Gestion de multas</h3>
+        </div>
+        <button type="button" class="ghost" (click)="loadFines()" [disabled]="loadingFines">
+          {{ loadingFines ? 'Actualizando...' : 'Actualizar' }}
+        </button>
+      </div>
+
+      <p *ngIf="fineError" class="error">{{ fineError }}</p>
+
+      <div class="fine-table" *ngIf="fines.length > 0">
+        <div class="fine-row fine-row-head">
+          <span>Usuario</span>
+          <span>Libro</span>
+          <span>Motivo</span>
+          <span>Monto</span>
+          <span>Estado</span>
+        </div>
+        <div class="fine-row" *ngFor="let fine of fines">
+          <span>
+            <strong>{{ fine.usuario || 'Usuario' }}</strong>
+            <small>DNI: {{ fine.numeroDocumento }}</small>
+          </span>
+          <span>
+            <strong>{{ fine.titulo }}</strong>
+            <small>{{ fine.codigoBarras }}</small>
+          </span>
+          <span>{{ fine.motivo }}</span>
+          <span>{{ formatMoney(fine.monto) }}</span>
+          <span class="status" [class.off]="fine.estado !== 'PAGADA'">{{ fine.estado }}</span>
+        </div>
+      </div>
+
+      <p class="empty" *ngIf="!loadingFines && fines.length === 0 && !fineError">No hay multas registradas.</p>
+      <p class="empty" *ngIf="loadingFines">Cargando multas...</p>
+    </section>
+
+    <section class="book-workspace" *ngIf="activeModule === 'operaciones'">
+      <form class="book-form" [formGroup]="bookForm" (ngSubmit)="saveBook()">
+        <div class="form-header">
+          <div>
+            <p class="eyebrow">Catálogo</p>
+            <h3>{{ selectedBook ? 'Editar libro' : 'Registrar libro' }}</h3>
+          </div>
+          <button type="button" class="ghost" (click)="clearForm()">Limpiar</button>
+        </div>
+
+        <p *ngIf="bookMessage" class="success">{{ bookMessage }}</p>
+        <p *ngIf="bookError" class="error">{{ bookError }}</p>
+
+        <label>
+          Título
+          <input type="text" formControlName="titulo" placeholder="Ej: Tradiciones peruanas" required>
+        </label>
+
+        <div class="form-grid">
+          <label>
+            Autor
+            <input type="text" formControlName="autor" placeholder="Ricardo Palma" required>
+          </label>
+          <label>
+            Categoría
+            <select formControlName="categoria" required>
+              <option value="">Seleccionar categoría</option>
+              <option *ngFor="let category of categories" [value]="category">{{ category }}</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="form-grid">
+          <label>
+            Editorial
+            <input type="text" formControlName="editorial" placeholder="BNP" required>
+          </label>
+            <label>
+              Año
+              <select formControlName="anio" required>
+                <option value="">Seleccionar año</option>
+                <option *ngFor="let y of years" [value]="y">{{ y }}</option>
+              </select>
+            </label>
+        </div>
+
+        <label>
+          ISBN
+          <input type="text" formControlName="isbn" placeholder="978-0000000000" required>
+        </label>
+
+        <label>
+          Precio
+          <input type="number" formControlName="precio" min="0" step="0.01" placeholder="0.00" required>
+        </label>
+
+        <label class="file-label">
+          Imagen del libro
+          <input type="file" accept="image/jpeg,image/png" (change)="onCoverSelected($event)">
+          <span class="file-box">
+            {{ uploadingCover ? 'Procesando imagen...' : (coverFileName || 'Seleccionar portada JPG o PNG') }}
+          </span>
+        </label>
+
+        <div class="image-preview" *ngIf="bookForm.value.imagenUrl">
+          <img [src]="bookForm.value.imagenUrl" alt="Vista previa de la portada">
+        </div>
+
+        <button type="submit" class="primary-action" [disabled]="uploadingCover || bookForm.invalid">{{ selectedBook ? 'Guardar cambios' : 'Registrar libro' }}</button>
+      </form>
+
+      <section class="copy-form" *ngIf="showCopiesPanel && selectedBook">
+        <div class="form-header">
+          <div>
+            <p class="eyebrow">Inventario</p>
+            <h3>{{ selectedCopy ? 'Editar ejemplar' : 'Registrar ejemplar' }}</h3>
+          </div>
+          <button type="button" class="ghost" (click)="cancelCopyEdit()" *ngIf="selectedCopy">Cancelar</button>
+        </div>
+        <p class="copy-book">{{ selectedBook.titulo }}</p>
+        <div class="form-grid">
+          <label>
+            Código de barras
+            <input type="text" [(ngModel)]="copyBarcode" placeholder="Ej: BNP-000123">
+          </label>
+          <label>
+            Ubicación
+            <select [(ngModel)]="copyLocation">
+              <option *ngFor="let loc of libraryLocations" [value]="loc">{{ loc }}</option>
+            </select>
+          </label>
+        </div>
+        <label *ngIf="selectedCopy">
+          Estado
+          <select [(ngModel)]="copyStatus">
+            <option value="DISPONIBLE">DISPONIBLE</option>
+            <option value="PRESTADO">PRESTADO</option>
+            <option value="RESERVADO">RESERVADO</option>
+            <option value="MANTENIMIENTO">MANTENIMIENTO</option>
+          </select>
+        </label>
+        <button type="button" class="primary-action" (click)="selectedCopy ? saveCopy() : addCopy()">
+          {{ selectedCopy ? 'Guardar ejemplar' : 'Agregar ejemplar' }}
+        </button>
+
+        <div class="copies-header">
+          <strong>Ejemplares del libro</strong>
+          <span>{{ copies.length }} copias</span>
+        </div>
+        <p class="empty" *ngIf="!loadingCopies && copies.length === 0">Este libro aún no tiene ejemplares registrados.</p>
+        <div class="copies-list" *ngIf="copies.length > 0">
+          <div class="copy-row copy-row-head">
+            <span>Código</span>
+            <span>Estado</span>
+            <span>Ubicación</span>
+            <span>Acción</span>
+          </div>
+          <div class="copy-row" *ngFor="let copy of copies">
+            <span>{{ copy.codigoBarras }}</span>
+            <span class="copy-state" [class.off]="copy.estado !== 'DISPONIBLE'">{{ copy.estado }}</span>
+            <span>{{ copy.ubicacion || 'Sin ubicación' }}</span>
+            <button type="button" class="mini-action" (click)="editCopy(copy)">Editar</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="book-list">
+        <div class="list-header">
+          <div>
+            <p class="eyebrow">Búsqueda rápida</p>
+            <h3>Libros registrados</h3>
+          </div>
+          <input type="search" [(ngModel)]="search" (input)="loadBooks()" placeholder="Buscar titulo, autor o categoría">
+        </div>
+
+        <div class="category-row">
+          <button type="button" [class.active]="selectedCategory === category" *ngFor="let category of categories" (click)="filterByCategory(category)">
+            {{ category }}
+          </button>
+        </div>
+
+        <p class="empty" *ngIf="!loadingBooks && books.length === 0">No hay libros registrados con ese filtro.</p>
+
+        <article class="book-item" *ngFor="let book of books">
+          <div class="book-cover" [class.empty-cover]="!book.imagenUrl">
+            <img *ngIf="book.imagenUrl" [src]="book.imagenUrl" [alt]="book.titulo">
+            <span *ngIf="!book.imagenUrl">Sin imagen</span>
+          </div>
+          <div>
+            <h4>{{ book.titulo }}</h4>
+            <p>{{ book.autor || 'Autor no registrado' }} - {{ book.categoria || 'Sin categoría' }}</p>
+            <small>{{ book.editorial || 'Sin editorial' }} <span *ngIf="book.anio">- {{ book.anio }}</span></small>
+            <small>Precio: {{ formatMoney(book.precio || 0) }}</small>
+            <small>{{ book.copiasDisponibles || 0 }} de {{ book.copiasTotales || 0 }} ejemplares disponibles</small>
+          </div>
+          <span class="status" [class.off]="!book.disponible">{{ book.disponible ? 'Disponible' : 'Sin copias' }}</span>
+          <div class="row-actions">
+            <button type="button" (click)="editBook(book)">Editar</button>
+            <button type="button" (click)="selectBookForCopies(book)">Ver ejemplares</button>
+            <button type="button" class="danger" (click)="deleteBook(book)">Eliminar</button>
+          </div>
+        </article>
+      </section>
+
+      <section class="category-manager">
+        <div class="form-header">
+          <div>
+            <p class="eyebrow">Gestion de categorías</p>
+            <h3>Categorías disponibles</h3>
+          </div>
+        </div>
+        <div class="category-input-row">
+          <input type="text" [(ngModel)]="newCategoryName" placeholder="Nueva categoría" (keyup.enter)="addCategory()">
+          <button type="button" class="primary-action" (click)="addCategory()" [disabled]="!newCategoryName.trim()">Agregar</button>
+        </div>
+        <p *ngIf="categoryMessage" class="success">{{ categoryMessage }}</p>
+        <p *ngIf="categoryError" class="error">{{ categoryError }}</p>
+        <div class="category-tags">
+          <span class="cat-tag" *ngFor="let cat of categories">
+            {{ cat }}
+            <button type="button" class="cat-remove" (click)="removeCategory(cat)">×</button>
+          </span>
+        </div>
+      </section>
+    </section>
+  </section>
+</main>

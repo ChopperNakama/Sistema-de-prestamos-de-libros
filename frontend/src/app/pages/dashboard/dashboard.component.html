@@ -1,0 +1,1005 @@
+<main class="dashboard-page">
+  <header class="header">
+    <div class="header-left">
+      <svg class="logo" viewBox="0 0 72 72" fill="none" aria-hidden="true">
+        <rect width="72" height="72" rx="14" fill="#8B0B1F"/>
+        <rect x="0" width="14" height="72" fill="#C8102E" opacity="0.5"/>
+        <rect x="58" width="14" height="72" fill="#C8102E" opacity="0.5"/>
+        <rect x="12" y="18" width="8" height="30" rx="2" fill="#fff"/>
+        <rect x="22" y="22" width="5" height="26" rx="1.5" fill="#f5c6c6"/>
+        <rect x="29" y="20" width="6" height="28" rx="2" fill="#fff"/>
+        <rect x="37" y="18" width="8" height="30" rx="2" fill="#f5c6c6"/>
+        <rect x="47" y="22" width="5" height="26" rx="1.5" fill="#fff"/>
+        <rect x="54" y="20" width="6" height="28" rx="2" fill="#f5c6c6"/>
+        <rect x="10" y="50" width="52" height="3" fill="#fff"/>
+        <path d="M20 18 Q36 10 52 18" stroke="#fff" stroke-width="1.5"/>
+      </svg>
+      <div class="header-brand">
+        <span class="nombre">Biblioteca Nacional del Perú</span>
+        <span class="subtitulo">Sistema de gestión</span>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <button type="button" class="user-chip" (click)="openAccount()" [class.active]="activeView === 'account'">
+        <div class="user-avatar">{{ userInitials }}</div>
+        <span class="user-name">{{ displayName }}</span>
+      </button>
+      <button type="button" class="btn-logout" (click)="logout()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        Salir
+      </button>
+    </div>
+  </header>
+
+  <section class="hero" *ngIf="false">
+    <div class="hero-deco hero-deco-1"></div>
+    <div class="hero-deco hero-deco-2"></div>
+    <div class="hero-deco hero-deco-3"></div>
+    <div class="hero-content">
+      <p class="hero-saludo">Bienvenido de vuelta</p>
+      <h1>Panel <em>principal</em></h1>
+      <p class="hero-desc">Gestiona préstamos, consulta el catálogo y revisa la actividad de tu cuenta.</p>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <span class="stat-num">{{ availableBooks.length }}</span>
+          <span class="stat-label">Libros disponibles</span>
+        </div>
+        <div class="stat-sep"></div>
+        <div class="stat-item">
+          <span class="stat-num">{{ activeLoans.length }}</span>
+          <span class="stat-label">Préstamos activos</span>
+        </div>
+        <div class="stat-sep"></div>
+        <div class="stat-item">
+          <span class="stat-num">0</span>
+          <span class="stat-label">Devoluciones hoy</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="main">
+    <section class="cards-section">
+      <div class="grid">
+        <button type="button" class="card" (click)="irBusqueda()" [class.active]="activeView === 'catalog'">
+          <div class="card-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+            </svg>
+          </div>
+          <h3>Catálogo</h3>
+          <p>Busca libros y solicita reservas desde el catálogo.</p>
+          <div class="card-arrow">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14m-7-7 7 7-7 7"/>
+            </svg>
+          </div>
+        </button>
+
+        <button type="button" class="card" (click)="openMyLoans()" [class.active]="activeView === 'myLoans'">
+          <div class="card-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/>
+            </svg>
+          </div>
+          <h3>Mis prestamos</h3>
+          <p>Consulta los libros solicitados y el estado del delivery.</p>
+          <div class="card-arrow">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14m-7-7 7 7-7 7"/>
+            </svg>
+          </div>
+        </button>
+
+        <button type="button" class="card" (click)="irDevolucion()">
+          <div class="card-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.47"/>
+            </svg>
+          </div>
+          <h3>Historial de devoluciones</h3>
+          <p>Registra la devolución de libros prestados con facilidad.</p>
+          <div class="card-arrow">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14m-7-7 7 7-7 7"/>
+            </svg>
+          </div>
+        </button>
+
+        <button type="button" class="card" (click)="openFines()" [class.active]="activeView === 'fines'">
+          <div class="card-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7H14a3.5 3.5 0 0 1 0 7H6"/>
+            </svg>
+          </div>
+          <h3>Mis multas</h3>
+          <p>Revisa multas pendientes y registra el pago.</p>
+          <div class="card-arrow">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14m-7-7 7 7-7 7"/>
+            </svg>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <section class="billboard-section" *ngIf="activeView === 'home'">
+      <div class="billboard-header">
+        <div>
+          <h2>Agregados recientemente</h2>
+        </div>
+        <button type="button" class="btn-light" (click)="irBusqueda()">Ver catálogo</button>
+      </div>
+
+      <div class="billboard-grid">
+        <article class="billboard-card" *ngFor="let book of billboardBooks">
+          <div class="billboard-cover" [class.empty-cover]="!book.imagenUrl">
+            <img *ngIf="book.imagenUrl" [src]="book.imagenUrl" [alt]="book.titulo">
+            <span *ngIf="!book.imagenUrl">Sin imagen</span>
+            <strong>{{ book.categoria || 'General' }}</strong>
+          </div>
+          <div class="billboard-info">
+            <span>{{ book.autor || 'Autor no registrado' }}</span>
+            <h3>{{ book.titulo }}</h3>
+            <p>
+              <ng-container *ngIf="book.anio">{{ book.anio }} · </ng-container>
+              {{ book.editorial || 'Biblioteca' }}
+            </p>
+            <div class="billboard-actions" *ngIf="book.disponible !== false && pendingFines.length === 0">
+              <button type="button" (click)="requestBook(book)">Reservar</button>
+              <button type="button" class="btn-cart-book" title="Agregar al carrito" (click)="requestBook(book)">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.6 13.3a2 2 0 0 0 2 1.7h8.8a2 2 0 0 0 2-1.6L23 6H6"/>
+                </svg>
+              </button>
+            </div>
+            <em *ngIf="book.disponible !== false && pendingFines.length > 0">Multa Pendiente</em>
+            <em *ngIf="book.disponible === false">No disponible</em>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="catalog-panel" *ngIf="activeView === 'catalog'">
+      <div class="catalog-header">
+        <div>
+          <h2>Libros</h2>
+          <p>Este catálogo se actualiza con los libros registrados por el empleado.</p>
+        </div>
+        <button type="button" class="btn-light" (click)="backHome()">Volver al panel</button>
+      </div>
+
+      <div class="catalog-tools">
+        <input type="search" [(ngModel)]="bookSearch" (input)="loadAvailableBooks()" placeholder="Buscar por titulo, autor o categoría">
+        <label class="category-select">
+          Categoría
+          <select [(ngModel)]="category" (change)="loadAvailableBooks()">
+            <option value="">Todas las categorías</option>
+            <option *ngFor="let item of categories" [value]="item">{{ item }}</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="filter-tabs" role="tablist" aria-label="Filtro de libros">
+        <button type="button" class="filter-tab" [class.active]="bookFilter === 'todos'" (click)="changeBookFilter('todos')">
+          Todos <span>{{ books.length }}</span>
+        </button>
+        <button type="button" class="filter-tab tab-disponibles" [class.active]="bookFilter === 'disponibles'" (click)="changeBookFilter('disponibles')">
+          Disponibles <span>{{ availableBooks.length }}</span>
+        </button>
+        <button type="button" class="filter-tab tab-nodisponibles" [class.active]="bookFilter === 'nodisponibles'" (click)="changeBookFilter('nodisponibles')">
+          No disponibles <span>{{ unavailableBooks.length }}</span>
+        </button>
+      </div>
+
+      <div class="catalog-count">
+        Mostrando <strong>{{ visibleBooks.length }}</strong> libros de la base de datos
+      </div>
+
+      <div class="catalog-table-wrap">
+        <table class="catalog-table">
+          <thead>
+            <tr>
+              <th>Título</th>
+              <th>Autor</th>
+              <th>Categoría</th>
+              <th>Ejemplar</th>
+              <th>Estado</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let book of visibleBooks">
+              <td class="td-title">{{ book.titulo }}</td>
+              <td class="td-author">{{ book.autor || 'Autor no registrado' }}</td>
+              <td>{{ book.categoria || 'General' }}</td>
+              <td>{{ book.codigoBarrasDisponible || '-' }}</td>
+              <td>
+                <span class="badge" [class.badge-disponible]="book.disponible !== false" [class.badge-prestado]="book.disponible === false">
+                  {{ book.disponible !== false ? 'Disponible' : 'No disponible' }}
+                </span>
+              </td>
+              <td class="td-action">
+                <button type="button" class="btn-table-request" *ngIf="book.disponible !== false && pendingFines.length === 0" (click)="requestBook(book)">Reservar</button>
+                <button type="button" class="btn-table-disabled" *ngIf="book.disponible !== false && pendingFines.length > 0" disabled>Multa Pendiente</button>
+                <button type="button" class="btn-table-disabled" *ngIf="book.disponible === false" disabled>No disponible</button>
+              </td>
+            </tr>
+            <tr *ngIf="visibleBooks.length === 0">
+              <td colspan="6">
+                <div class="empty-state">
+                  <strong>Sin resultados</strong>
+                  <span>No se encontraron libros con ese término de búsqueda.</span>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="empty" *ngIf="visibleBooks.length === 0">No hay libros registrados con ese filtro.</p>
+
+      <div class="book-grid">
+        <article class="book-card" *ngFor="let book of visibleBooks">
+          <div class="book-cover" [class.empty-cover]="!book.imagenUrl">
+            <img *ngIf="book.imagenUrl" [src]="book.imagenUrl" [alt]="book.titulo">
+            <span *ngIf="!book.imagenUrl">Sin imagen</span>
+          </div>
+          <span class="book-category">{{ book.categoria || 'General' }}</span>
+          <h3>{{ book.titulo }}</h3>
+          <p>{{ book.autor || 'Autor no registrado' }}</p>
+          <div class="book-card-actions" *ngIf="book.disponible !== false && pendingFines.length === 0">
+            <button type="button" class="btn-request-book" (click)="requestBook(book)">Reservar</button>
+            <button type="button" class="btn-cart-book" title="Agregar al carrito" (click)="requestBook(book)">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.6 13.3a2 2 0 0 0 2 1.7h8.8a2 2 0 0 0 2-1.6L23 6H6"/>
+              </svg>
+            </button>
+          </div>
+          <span class="book-unavailable" *ngIf="book.disponible !== false && pendingFines.length > 0">Multa Pendiente</span>
+          <span class="book-unavailable" *ngIf="book.disponible === false">No disponible</span>
+          <small>{{ book.editorial || 'Sin editorial' }} <ng-container *ngIf="book.anio">· {{ book.anio }}</ng-container></small>
+        </article>
+      </div>
+    </section>
+
+    <section class="loan-panel" *ngIf="activeView === 'loan' && selectedBook">
+      <div class="loan-card book-summary">
+        <div class="loan-card-header">
+          <div class="loan-card-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+            </svg>
+          </div>
+          <div>
+            <h3>Carrito de reserva</h3>
+            <p>{{ cartCount }}/2 libros seleccionados</p>
+          </div>
+        </div>
+
+        <div class="loan-card-body">
+          <div class="reservation-cart-list">
+            <article class="reservation-cart-item" *ngFor="let book of reservationCart">
+              <div class="reservation-cart-cover">
+                <img *ngIf="book.imagenUrl" [src]="book.imagenUrl" [alt]="book.titulo">
+                <span *ngIf="!book.imagenUrl">Sin imagen</span>
+              </div>
+              <div>
+                <strong>{{ book.titulo }}</strong>
+                <small>{{ book.autor || 'Autor no registrado' }}</small>
+                <small>Código: {{ book.codigoBarrasDisponible || 'Pendiente' }}</small>
+              </div>
+              <button type="button" title="Quitar del carrito" (click)="removeBookFromCart(book)">Quitar</button>
+            </article>
+          </div>
+
+          <div class="loan-info-row">
+            <span>Limite</span>
+            <strong>Maximo 2 libros</strong>
+          </div>
+          <div class="loan-info-row">
+            <span>Estado</span>
+            <strong class="loan-status">{{ cartCount < 2 ? 'Puedes agregar otro libro' : 'Carrito completo' }}</strong>
+          </div>
+
+          <button
+            type="button"
+            class="btn-add-more-books"
+            *ngIf="cartCount < 2"
+            (click)="continueAddingBooks()"
+          >
+            Agregar otro libro
+          </button>
+        </div>
+      </div>
+
+      <div class="loan-card">
+        <div class="loan-card-header">
+          <div class="loan-card-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+          </div>
+          <div>
+            <h3>Solicitud de reserva</h3>
+            <p>Selecciona las fechas de la reserva</p>
+          </div>
+        </div>
+
+        <div class="loan-card-body">
+          <label class="loan-field">
+            Fecha de préstamo
+            <input type="date" [(ngModel)]="loanStartDate" [min]="todayDate" (change)="calculateLoanDays()">
+            <small>Fecha en que recoges el libro.</small>
+          </label>
+
+          <label class="loan-field">
+            Fecha de devolución
+            <input type="date" [(ngModel)]="loanEndDate" readonly>
+            <small>15 días después de la fecha de préstamo.</small>
+          </label>
+
+          <div class="loan-type-group">
+            <span>Tipo de préstamo</span>
+            <div class="loan-type-options">
+              <button type="button" [class.active]="loanType === 'RECOJO_TIENDA'" (click)="selectLoanType('RECOJO_TIENDA')">
+                Recojo en biblioteca
+              </button>
+              <button type="button" [class.active]="loanType === 'DELIVERY'" (click)="selectLoanType('DELIVERY')">
+                Delivery
+              </button>
+            </div>
+          </div>
+
+          <div class="delivery-inline" *ngIf="loanType === 'DELIVERY'">
+            <div class="delivery-inline-head">
+              <div>
+                <span>Datos de delivery</span>
+                <strong>Dirección de entrega</strong>
+              </div>
+            </div>
+
+            <label class="loan-field">
+              Dirección de entrega
+              <input type="text" [(ngModel)]="deliveryDireccion" placeholder="Av. / Jr. / Calle, número, piso">
+            </label>
+
+            <label class="loan-field">
+              Distrito
+              <select [(ngModel)]="deliveryDistrito">
+                <option value="">Seleccionar distrito</option>
+                <option *ngFor="let distrito of deliveryDistricts" [value]="distrito">{{ distrito }}</option>
+              </select>
+            </label>
+
+            <label class="loan-field">
+              Referencia
+              <input type="text" [(ngModel)]="deliveryReferencia" placeholder="Cerca al parque, puerta azul...">
+            </label>
+
+            <label class="loan-field">
+              Observaciones
+              <textarea [(ngModel)]="deliveryObservaciones" placeholder="Instrucciones para el repartidor"></textarea>
+            </label>
+          </div>
+
+          <p class="loan-error" *ngIf="loanError">{{ loanError }}</p>
+          <p class="loan-success" *ngIf="loanSuccess">{{ loanSuccess }}</p>
+
+          <button type="button" class="btn-confirm-loan" (click)="confirmLoan()" [disabled]="requestingLoan || !!loanSuccess">
+            {{ requestingLoan ? 'Registrando...' : 'Confirmar reserva' }}
+          </button>
+          <button type="button" class="btn-cancel-loan" (click)="cancelLoan()">Cancelar</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="account-panel" *ngIf="activeView === 'account'">
+      <div class="account-heading">
+        <div>
+          <p class="section-label catalog-label">Configuracion de usuario</p>
+          <h2>Mi cuenta</h2>
+          <p>Gestiona tu información personal y seguridad en el sistema.</p>
+        </div>
+        <button type="button" class="btn-light" (click)="backHome()">Volver al panel</button>
+      </div>
+
+      <div class="account-card">
+        <div class="account-card-head">
+          <div class="account-card-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B00020" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+            </svg>
+          </div>
+          <div>
+            <h3>Información personal</h3>
+            <p>Datos registrados en la Biblioteca Nacional</p>
+          </div>
+        </div>
+
+        <div class="account-card-body">
+          <div class="account-form-row">
+            <label class="account-field">
+              <span>Nombres</span>
+              <div class="account-input-wrap">
+                <span class="account-input-icon">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                  </svg>
+                </span>
+                <input type="text" [(ngModel)]="accountFirstname">
+              </div>
+            </label>
+
+            <label class="account-field">
+              <span>Apellidos</span>
+              <div class="account-input-wrap">
+                <span class="account-input-icon">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                  </svg>
+                </span>
+                <input type="text" [(ngModel)]="accountLastname">
+              </div>
+            </label>
+          </div>
+
+          <div class="account-form-row">
+            <label class="account-field">
+              <span>DNI / documento</span>
+              <div class="account-input-wrap">
+                <span class="account-input-icon">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
+                  </svg>
+                </span>
+                <input type="text" [(ngModel)]="accountDocument" readonly>
+              </div>
+            </label>
+
+            <label class="account-field">
+              <span>Correo electronico</span>
+              <div class="account-input-wrap">
+                <span class="account-input-icon">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                  </svg>
+                </span>
+                <input type="email" [(ngModel)]="accountEmail">
+              </div>
+            </label>
+          </div>
+
+          <div class="account-form-row">
+            <label class="account-field">
+              <span>Teléfono</span>
+              <div class="account-input-wrap">
+                <span class="account-input-icon">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.56 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+                  </svg>
+                </span>
+                <input type="tel" [(ngModel)]="accountPhone">
+              </div>
+            </label>
+
+            <div class="account-field">
+              <span>Rol actual</span>
+              <div class="account-role-row">
+                <span class="account-badge account-badge-reader">Usuario lector</span>
+              </div>
+            </div>
+          </div>
+
+          <p class="loan-error" *ngIf="accountError">{{ accountError }}</p>
+          <p class="loan-success" *ngIf="accountSuccess">{{ accountSuccess }}</p>
+
+          <div class="account-actions">
+            <button type="button" class="account-btn-secondary" (click)="resetAccountForm()">Cancelar</button>
+            <button type="button" class="account-btn-primary" (click)="saveAccount()" [disabled]="savingAccount">
+              {{ savingAccount ? 'Guardando...' : 'Guardar cambios' }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="account-card">
+        <div class="account-card-head">
+          <div class="account-card-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B00020" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </div>
+          <div>
+            <h3>Seguridad</h3>
+            <p>Actualiza tu contraseña de acceso</p>
+          </div>
+        </div>
+
+        <div class="account-card-body">
+          <div class="account-form-row">
+            <label class="account-field">
+              <span>Contraseña actual</span>
+              <input type="password" [(ngModel)]="currentPassword">
+            </label>
+
+            <label class="account-field">
+              <span>Nueva contraseña</span>
+              <input type="password" [(ngModel)]="newPassword" placeholder="Mínimo 8 caracteres">
+            </label>
+
+            <label class="account-field">
+              <span>Confirmar contraseña</span>
+              <input type="password" [(ngModel)]="confirmPassword" placeholder="Repite la contraseña">
+            </label>
+          </div>
+
+          <p class="loan-error" *ngIf="passwordError">{{ passwordError }}</p>
+          <p class="loan-success" *ngIf="passwordSuccess">{{ passwordSuccess }}</p>
+
+          <div class="account-actions">
+            <button type="button" class="account-btn-primary" (click)="changePassword()" [disabled]="savingPassword">
+              {{ savingPassword ? 'Actualizando...' : 'Actualizar contraseña' }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+
+    </section>
+
+    <section class="loan-panel" *ngIf="activeView === 'delivery' && lastLoan">
+      <div class="loan-card book-summary">
+        <div class="loan-card-header">
+          <div class="loan-card-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+            </svg>
+          </div>
+          <div>
+            <h3>Préstamo registrado</h3>
+            <p>Completa el delivery para continuar</p>
+          </div>
+        </div>
+
+        <div class="loan-card-body">
+          <div class="loan-info-row">
+            <span>Libro</span>
+            <strong>{{ lastLoan.titulo }}</strong>
+          </div>
+          <div class="loan-info-row">
+            <span>Código</span>
+            <strong>{{ lastLoan.codigoBarras }}</strong>
+          </div>
+          <div class="loan-info-row">
+            <span>Préstamo</span>
+            <strong>{{ lastLoan.fechaPrestamo }}</strong>
+          </div>
+          <div class="loan-info-row">
+            <span>Devolución</span>
+            <strong>{{ lastLoan.fechaLimite }}</strong>
+          </div>
+          <div class="loan-info-row">
+            <span>Estado delivery</span>
+            <strong class="loan-status">Pendiente</strong>
+          </div>
+          <p class="loan-success">El préstamo ya fue reservado. Registra la dirección para dejar el delivery pendiente de pago.</p>
+        </div>
+      </div>
+
+      <div class="loan-card">
+        <div class="loan-card-header">
+          <div class="loan-card-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+              <circle cx="12" cy="10" r="3"/>
+            </svg>
+          </div>
+          <div>
+            <h3>Formulario delivery</h3>
+            <p>Dirección de entrega del libro</p>
+          </div>
+        </div>
+
+        <div class="loan-card-body">
+          <label class="loan-field">
+            Dirección de entrega
+            <input type="text" [(ngModel)]="deliveryDireccion" placeholder="Av. / Jr. / Calle, número, piso">
+          </label>
+
+          <label class="loan-field">
+            Distrito
+            <select [(ngModel)]="deliveryDistrito">
+              <option value="">Seleccionar distrito</option>
+              <option *ngFor="let distrito of deliveryDistricts" [value]="distrito">{{ distrito }}</option>
+            </select>
+          </label>
+
+          <label class="loan-field">
+            Referencia
+            <input type="text" [(ngModel)]="deliveryReferencia" placeholder="Cerca al parque, puerta azul...">
+          </label>
+
+          <label class="loan-field">
+            Fecha de entrega
+            <input type="date" [(ngModel)]="deliveryFecha">
+          </label>
+
+          <div class="loan-type-group">
+            <span>Turno de entrega</span>
+            <div class="loan-type-options">
+              <button type="button" [class.active]="deliveryTurno === 'Manana'" (click)="deliveryTurno = 'Manana'">Manana</button>
+              <button type="button" [class.active]="deliveryTurno === 'Tarde'" (click)="deliveryTurno = 'Tarde'">Tarde</button>
+            </div>
+          </div>
+
+          <label class="loan-field">
+            Observaciones
+            <textarea [(ngModel)]="deliveryObservaciones" placeholder="Instrucciones para el repartidor"></textarea>
+          </label>
+
+          <p class="loan-error" *ngIf="deliveryError">{{ deliveryError }}</p>
+          <p class="loan-success" *ngIf="deliverySuccess">{{ deliverySuccess }}</p>
+
+          <button type="button" class="btn-confirm-loan" (click)="submitDelivery()" [disabled]="requestingDelivery || !!deliverySuccess">
+            {{ requestingDelivery ? 'Registrando...' : 'Confirmar delivery' }}
+          </button>
+          <button type="button" class="btn-cancel-loan" *ngIf="deliverySuccess" (click)="finishDelivery()">Ver mis préstamos</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="catalog-panel" *ngIf="activeView === 'myLoans'">
+      <div class="catalog-header">
+        <div>
+          <h2>Reservas y préstamos</h2>
+          <p>Revisa los ejemplares reservados, prestados y el estado del delivery.</p>
+        </div>
+        <div class="catalog-header-actions">
+          <button type="button" class="btn-light btn-history-jump" (click)="toggleLoanHistory()">
+            <span class="history-eye" [class.closed]="showLoanHistory" aria-hidden="true"></span>
+            {{ showLoanHistory ? 'Ocultar historial' : 'Ver historial' }}
+          </button>
+          <button type="button" class="btn-light" (click)="backHome()">Volver al panel</button>
+        </div>
+      </div>
+
+      <div class="catalog-table-wrap">
+        <table class="catalog-table">
+          <thead>
+            <tr>
+              <th>Libro</th>
+              <th>Código</th>
+              <th>Préstamo</th>
+              <th>Devolución</th>
+              <th>Tipo</th>
+              <th>Estado</th>
+              <th>Delivery</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let loan of activeLoans">
+              <td class="td-title">{{ loan.titulo }}</td>
+              <td>{{ loan.codigoBarras }}</td>
+              <td>{{ loan.fechaPrestamo }}</td>
+              <td>{{ loan.fechaLimite }}</td>
+              <td>{{ formatLoanType(loan.tipoPrestamo) }}</td>
+              <td>
+                <span class="badge" [class.badge-disponible]="loan.estadoReserva === 'PENDIENTE' || loan.estadoDelivery === 'PENDIENTE_PAGO' || loan.estadoDelivery === 'ENTREGADO'" [class.badge-prestado]="loan.estadoPrestamo || loan.estadoDelivery === 'PENDIENTE_ENTREGA' || loan.estadoDelivery === 'EN_PROCESO_ENVIO'">
+                  {{ activityStatus(loan) }}
+                </span>
+              </td>
+              <td>
+                <div class="delivery-payment-cell">
+                  <small *ngIf="shouldShowDeliveryAmount(loan)">{{ formatMoney(deliveryAmount(loan)) }}</small>
+                  <div class="delivery-code-card" *ngIf="loan.tipoPrestamo === 'DELIVERY' && loan.codigoEntrega && loan.estadoDelivery !== 'ENTREGADO'">
+                    <strong>Código de entrega: {{ loan.codigoEntrega }}</strong>
+                    <em>Dale este código al repartidor cuando recibas el libro.</em>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn-delivery-pay"
+                    *ngIf="canPayDelivery(loan)"
+                    (click)="payDelivery(loan)"
+                    [disabled]="payingDeliveryId === (loan.idDelivery || loan.idReserva)"
+                  >
+                    {{ payingDeliveryId === (loan.idDelivery || loan.idReserva) ? 'Pagando...' : 'Pagar' }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="deliveryPaymentError">
+              <td colspan="7">
+                <p class="loan-error">{{ deliveryPaymentError }}</p>
+              </td>
+            </tr>
+            <tr *ngIf="!loadingLoans && activeLoans.length === 0">
+              <td colspan="7">
+                <div class="empty-state">
+                  <strong>Sin solicitudes</strong>
+                  <span>Todavía no has reservado libros.</span>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="loadingLoans">
+              <td colspan="7">
+                <div class="empty-state">
+                  <strong>Cargando</strong>
+                  <span>Consultando tus préstamos.</span>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="history-block" id="loanHistorySection" *ngIf="showLoanHistory">
+        <div class="history-header">
+          <div>
+            <h3>Historial</h3>
+            <p>Consulta tus préstamos finalizados y reservas cerradas.</p>
+          </div>
+          <div class="history-range">
+            <label>
+              Desde
+              <input type="date" [(ngModel)]="loanHistoryStartDate" [max]="todayDate">
+            </label>
+            <label>
+              Hasta
+              <input type="date" [(ngModel)]="loanHistoryEndDate" [max]="todayDate">
+            </label>
+            <button type="button" class="btn-light" (click)="resetLoanHistoryRange()">Limpiar</button>
+          </div>
+        </div>
+
+        <div class="history-filter-summary">
+          <span>{{ filteredLoanHistory.length }} registro{{ filteredLoanHistory.length === 1 ? '' : 's' }}</span>
+        </div>
+
+        <div class="catalog-table-wrap">
+          <table class="catalog-table">
+            <thead>
+              <tr>
+                <th>Libro</th>
+                <th>Código</th>
+                <th>Préstamo</th>
+                <th>Devolución</th>
+                <th>Tipo</th>
+                <th>Estado final</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let loan of filteredLoanHistory">
+                <td class="td-title">{{ loan.titulo }}</td>
+                <td>{{ loan.codigoBarras }}</td>
+                <td>{{ loan.fechaPrestamo }}</td>
+                <td>{{ loan.fechaDevolucion || '-' }}</td>
+                <td>{{ formatLoanType(loan.tipoPrestamo) }}</td>
+                <td>
+                  <span class="badge" [ngClass]="historyStatusClass(loan)">
+                    {{ historyStatus(loan) }}
+                  </span>
+                </td>
+              </tr>
+              <tr *ngIf="!loadingLoans && loanHistory.length === 0">
+                <td colspan="6">
+                  <div class="empty-state">
+                    <strong>Sin historial</strong>
+                    <span>Todavía no tienes préstamos finalizados.</span>
+                  </div>
+                </td>
+              </tr>
+              <tr *ngIf="!loadingLoans && loanHistory.length > 0 && filteredLoanHistory.length === 0">
+                <td colspan="6">
+                  <div class="empty-state">
+                    <strong>Sin resultados</strong>
+                    <span>No hay préstamos en el rango seleccionado.</span>
+                  </div>
+                </td>
+              </tr>
+              <tr *ngIf="loadingLoans">
+                <td colspan="6">
+                  <div class="empty-state">
+                    <strong>Cargando</strong>
+                    <span>Consultando tu historial.</span>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="catalog-panel" *ngIf="activeView === 'returns'">
+      <div class="catalog-header">
+        <div>
+          <h2>Historial de devoluciones</h2>
+          <p>Libros que ya devolviste.</p>
+        </div>
+        <div class="catalog-header-actions">
+          <div class="history-range">
+            <label>
+              Desde
+              <input type="date" [(ngModel)]="returnStartDate" [max]="todayDate">
+            </label>
+            <label>
+              Hasta
+              <input type="date" [(ngModel)]="returnEndDate" [max]="todayDate">
+            </label>
+            <button type="button" class="btn-light" (click)="resetReturnRange()">Limpiar</button>
+          </div>
+          <button type="button" class="btn-light" (click)="backHome()">Volver al panel</button>
+        </div>
+      </div>
+
+      <div class="history-filter-summary">
+        <span>{{ filteredReturnedLoans.length }} registro{{ filteredReturnedLoans.length === 1 ? '' : 's' }}</span>
+      </div>
+
+      <div class="catalog-table-wrap">
+        <table class="catalog-table">
+          <thead>
+            <tr>
+              <th>Libro</th>
+              <th>Devolución</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let loan of filteredReturnedLoans">
+              <td class="td-title">{{ loan.titulo }}</td>
+              <td>{{ loan.fechaDevolucion || '-' }}</td>
+              <td>
+                <span class="badge" [class.badge-disponible]="loan.estadoLibro === 'BUENO'" [class.badge-atrasado]="loan.estadoLibro === 'ATRASADO'" [class.badge-prestado]="loan.estadoLibro === 'DAÑADO' || loan.estadoLibro === 'PERDIDO'">
+                  {{ loan.estadoLibro || 'Sin registro' }}
+                </span>
+              </td>
+            </tr>
+            <tr *ngIf="!loadingLoans && returnedLoans.length === 0">
+              <td colspan="3">
+                <div class="empty-state">
+                  <strong>Sin devoluciones</strong>
+                  <span>Aún no has devuelto ningún libro.</span>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="!loadingLoans && returnedLoans.length > 0 && filteredReturnedLoans.length === 0">
+              <td colspan="3">
+                <div class="empty-state">
+                  <strong>Sin resultados</strong>
+                  <span>No hay devoluciones en el rango seleccionado.</span>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="loadingLoans">
+              <td colspan="3">
+                <div class="empty-state">
+                  <strong>Cargando</strong>
+                  <span>Consultando tus devoluciones.</span>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="catalog-panel" *ngIf="activeView === 'fines'">
+      <div class="catalog-header">
+        <div>
+          <h2>Mis multas</h2>
+          <p>Multas generadas por atraso, daño o pérdida de ejemplares.</p>
+        </div>
+        <button type="button" class="btn-light" (click)="backHome()">Volver al panel</button>
+      </div>
+
+      <p *ngIf="fineSuccess" class="loan-success">{{ fineSuccess }}</p>
+      <p *ngIf="fineError" class="loan-error">{{ fineError }}</p>
+
+      <div class="catalog-table-wrap">
+        <table class="catalog-table">
+          <thead>
+            <tr>
+              <th>Libro</th>
+              <th>Código</th>
+              <th>Motivo</th>
+              <th>Monto</th>
+              <th>Estado</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let fine of myFines">
+              <td class="td-title">{{ fine.titulo }}</td>
+              <td>{{ fine.codigoBarras }}</td>
+              <td>{{ fine.motivo }}</td>
+              <td>{{ formatMoney(fine.monto) }}</td>
+              <td>
+                <span class="badge" [class.badge-disponible]="fine.estado === 'PAGADA'" [class.badge-prestado]="fine.estado !== 'PAGADA'">
+                  {{ fine.estado }}
+                </span>
+              </td>
+              <td class="td-action">
+                <button
+                  type="button"
+                  class="btn-table-request"
+                  *ngIf="fine.estado !== 'PAGADA'"
+                  (click)="payFine(fine)"
+                  [disabled]="payingFineId === fine.idMulta">
+                  {{ payingFineId === fine.idMulta ? 'Pagando...' : 'Pagar' }}
+                </button>
+                <span class="btn-table-disabled" *ngIf="fine.estado === 'PAGADA'">Pagada</span>
+              </td>
+            </tr>
+            <tr *ngIf="!loadingFines && myFines.length === 0">
+              <td colspan="6">
+                <div class="empty-state">
+                  <strong>Sin multas</strong>
+                  <span>No tienes multas registradas.</span>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="loadingFines">
+              <td colspan="6">
+                <div class="empty-state">
+                  <strong>Cargando</strong>
+                  <span>Consultando tus multas.</span>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="bandera">
+      <div class="f-r"></div>
+      <div class="f-w"></div>
+      <div class="f-r"></div>
+    </div>
+  </main>
+</main>
+
+<div class="modal-overlay" *ngIf="showReservationNotice" (click)="closeReservationNotice()">
+  <div class="reservation-notice-modal" (click)="$event.stopPropagation()">
+    <button type="button" class="modal-close" (click)="closeReservationNotice()">&times;</button>
+    <div class="notice-icon">!</div>
+    <h3>{{ reservationNoticeTitle }}</h3>
+    <p>{{ reservationNoticeMessage }}</p>
+    <div class="payment-actions">
+      <button type="button" class="btn-cancel" (click)="closeReservationNotice()">Entendido</button>
+      <button type="button" class="btn-pay" (click)="goToMyLoansFromNotice()">Ver mis préstamos</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showPaymentModal" (click)="!paymentProcessing && closePaymentModal()">
+  <div class="payment-modal" (click)="$event.stopPropagation()">
+    <button type="button" class="modal-close" [disabled]="paymentProcessing" (click)="closePaymentModal()">&times;</button>
+    <h3>Pago con Mercado Pago</h3>
+    <p class="payment-amount">Monto: {{ formatMoney(paymentAmount) }}</p>
+
+    <p class="payment-amount" *ngIf="paymentProcessing">Conectando con Checkout Pro...</p>
+    <p class="payment-amount" *ngIf="!paymentProcessing && paymentModalError">No se pudo abrir el checkout.</p>
+
+    <p class="payment-error" *ngIf="paymentModalError">{{ paymentModalError }}</p>
+
+    <div class="payment-actions">
+      <button type="button" class="btn-cancel" [disabled]="paymentProcessing" (click)="closePaymentModal()">Cancelar</button>
+      <button type="button" class="btn-pay" [disabled]="paymentProcessing" (click)="redirectToMercadoPago()">
+        {{ paymentProcessing ? 'Redirigiendo...' : 'Reintentar' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+

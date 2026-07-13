@@ -1,0 +1,433 @@
+<main class="admin-page">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">A</div>
+      <div>
+        <h1>BNP Admin</h1>
+        <p>Control del sistema</p>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button type="button" [class.active]="activeModule === 'empleados'" (click)="setModule('empleados')">Empleados</button>
+      <button type="button" [class.active]="activeModule === 'repartidores'" (click)="setModule('repartidores')">Repartidores</button>
+      <button type="button" [class.active]="activeModule === 'analiticas'" (click)="setModule('analiticas')">Analíticas</button>
+      <button type="button" [class.active]="activeModule === 'reportes'" (click)="setModule('reportes')">Reportes</button>
+      <button type="button" [class.active]="activeModule === 'seguridad'" (click)="setModule('seguridad')">Seguridad</button>
+    </nav>
+
+    
+    <button type="button" class="logout" (click)="logout()">Cerrar sesión</button>
+  </aside>
+
+  <section class="workspace">
+    <header class="topbar" [class.account-topbar]="activeModule === 'cuenta'">
+      <div>
+        <p class="eyebrow">Panel administrador</p>
+        <h2>Gestión general de biblioteca</h2>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="admin-chip" (click)="setModule('cuenta')" [class.active]="activeModule === 'cuenta'">
+          <span class="chip-avatar">{{ adminInitials }}</span>
+          <span>{{ adminShortName }}</span>
+        </button>
+        <div class="date">{{ today | date:'dd/MM/yyyy' }}</div>
+      </div>
+    </header>
+
+    <section class="metrics" *ngIf="activeModule !== 'cuenta'">
+      <article>
+        <span>Usuarios</span>
+        <strong>{{ stats.usuarios }}</strong>
+      </article>
+      <article>
+        <span>Empleados</span>
+        <strong>{{ stats.empleados }}</strong>
+      </article>
+      <article>
+        <span>Repartidores</span>
+        <strong>{{ stats.repartidores }}</strong>
+      </article>
+      <article>
+        <span>Libros</span>
+        <strong>{{ stats.libros }}</strong>
+      </article>
+      <article>
+        <span>Disponibles</span>
+        <strong>{{ stats.librosDisponibles }}</strong>
+      </article>
+    </section>
+
+    <section class="account-panel" *ngIf="activeModule === 'cuenta'">
+      <div class="account-hero">
+        <div class="account-avatar-large">{{ adminInitials }}</div>
+        <div>
+          <p class="eyebrow">Mi cuenta</p>
+          <h3>{{ adminShortName }}</h3>
+          <span>Administrador BNP</span>
+        </div>
+      </div>
+
+      <p *ngIf="accountError" class="error">{{ accountError }}</p>
+      <p *ngIf="accountSuccess" class="success">{{ accountSuccess }}</p>
+
+      <div class="account-card">
+        <div class="account-card-title">
+          <div>
+            <p class="eyebrow">Perfil</p>
+            <h3>Información del administrador</h3>
+          </div>
+        </div>
+
+        <div class="account-grid">
+          <label>
+            Nombres
+            <div class="account-input-wrap">
+              <span class="account-input-icon">N</span>
+              <input type="text" [(ngModel)]="accountFirstname">
+            </div>
+          </label>
+          <label>
+            Apellidos
+            <div class="account-input-wrap">
+              <span class="account-input-icon">A</span>
+              <input type="text" [(ngModel)]="accountLastname">
+            </div>
+          </label>
+          <label>
+            DNI / documento
+            <div class="account-input-wrap">
+              <span class="account-input-icon">ID</span>
+              <input type="text" [value]="accountDocument" readonly>
+            </div>
+          </label>
+          <label>
+            Correo electronico
+            <div class="account-input-wrap">
+              <span class="account-input-icon">@</span>
+              <input type="email" [(ngModel)]="accountEmail">
+            </div>
+          </label>
+          <label class="account-field-wide">
+            Teléfono
+            <div class="account-input-wrap">
+              <span class="account-input-icon">T</span>
+              <input type="tel" [(ngModel)]="accountPhone">
+            </div>
+          </label>
+        </div>
+
+        <div class="account-actions">
+          <button type="button" class="ghost" (click)="resetAccountForm()">Cancelar</button>
+          <button type="button" class="primary-action account-action" (click)="saveAccount()" [disabled]="savingAccount">
+            {{ savingAccount ? 'Guardando...' : 'Guardar cambios' }}
+          </button>
+        </div>
+      </div>
+
+      <div class="account-card">
+        <div class="account-card-title">
+          <div>
+            <p class="eyebrow">Seguridad</p>
+            <h3>Cambiar contraseña</h3>
+            <span>Usa una contraseña de al menos 8 caracteres.</span>
+          </div>
+        </div>
+
+        <div class="account-grid">
+          <label>
+            Contraseña actual
+            <input type="password" [(ngModel)]="currentPassword" autocomplete="current-password">
+          </label>
+          <label>
+            Nueva contraseña
+            <input type="password" [(ngModel)]="newPassword" placeholder="Mínimo 8 caracteres" autocomplete="new-password">
+          </label>
+          <label>
+            Confirmar contraseña
+            <input type="password" [(ngModel)]="confirmPassword" placeholder="Repite la contraseña" autocomplete="new-password">
+          </label>
+        </div>
+
+        <p *ngIf="passwordError" class="error">{{ passwordError }}</p>
+        <p *ngIf="passwordSuccess" class="success">{{ passwordSuccess }}</p>
+
+        <button type="button" class="primary-action account-action" (click)="changePassword()" [disabled]="savingPassword">
+          {{ savingPassword ? 'Actualizando...' : 'Actualizar contraseña' }}
+        </button>
+      </div>
+    </section>
+
+    <section class="admin-grid" *ngIf="activeModule === 'empleados'">
+      <form class="employee-form" [formGroup]="employeeForm" (ngSubmit)="saveEmployee()">
+        <div class="form-header">
+          <div>
+            <p class="eyebrow">Personal</p>
+            <h3>{{ selectedEmployee ? 'Editar empleado' : 'Registrar empleado' }}</h3>
+          </div>
+          <button type="button" class="ghost" (click)="clearForm()" *ngIf="selectedEmployee">Nuevo</button>
+        </div>
+
+        <p *ngIf="message" class="success">{{ message }}</p>
+        <p *ngIf="error" class="error">{{ error }}</p>
+
+        <div class="form-grid">
+          <label>
+            DNI
+            <input type="text" formControlName="numeroDocumento" placeholder="87654321">
+          </label>
+        </div>
+
+        <div class="form-grid">
+          <label>
+            Nombres
+            <input type="text" formControlName="firstname" placeholder="María">
+          </label>
+          <label>
+            Apellidos
+            <input type="text" formControlName="lastname" placeholder="Quispe">
+          </label>
+        </div>
+
+        <label>
+          Correo
+          <input type="email" formControlName="email" placeholder="empleado@gmail.com">
+        </label>
+
+        <div class="form-grid">
+          <label>
+            Teléfono
+            <input type="text" formControlName="phone" placeholder="999888777">
+          </label>
+          <label>
+            Cargo
+            <select formControlName="cargo">
+              <option value="Bibliotecario">Bibliotecario</option>
+              <option value="Repartidor">Repartidor</option>
+              <option value="Atención al usuario">Atención al usuario</option>
+              <option value="Catalogador">Catalogador</option>
+              <option value="Supervisor">Supervisor</option>
+            </select>
+          </label>
+        </div>
+
+        <label>
+          Contraseña temporal
+          <input type="password" formControlName="password" [placeholder]="selectedEmployee ? 'Dejar vacío para mantener' : 'Empleado123'">
+        </label>
+
+        <button type="submit" class="primary-action">
+          {{ selectedEmployee ? 'Guardar cambios' : (employeeForm.value.cargo === 'Repartidor' ? 'Crear repartidor' : 'Crear empleado') }}
+        </button>
+      </form>
+
+      <section class="employee-list">
+        <div class="list-header">
+          <div>
+            <p class="eyebrow">Equipo</p>
+            <h3>Empleados registrados</h3>
+          </div>
+          <input type="search" [(ngModel)]="search" (input)="applySearch()" placeholder="Buscar empleado">
+        </div>
+
+        <p class="empty" *ngIf="!loading && filteredEmployees.length === 0">No hay empleados con ese filtro.</p>
+
+        <article class="employee-item" *ngFor="let employee of filteredEmployees">
+          <div class="avatar">{{ employee.firstname.charAt(0) }}{{ employee.lastname.charAt(0) }}</div>
+          <div class="employee-info">
+            <h4>{{ employee.firstname }} {{ employee.lastname }}</h4>
+            <p>{{ employee.numeroDocumento }} · {{ employee.cargo || 'Sin cargo' }}</p>
+            <small>{{ employee.email }} <span *ngIf="employee.phone">· {{ employee.phone }}</span></small>
+          </div>
+          <span class="status">EMPLEADO</span>
+          <div class="row-actions">
+            <button type="button" (click)="editEmployee(employee)">Editar</button>
+            <button type="button" class="danger" (click)="eliminarEmpleado(employee)">Eliminar</button>
+          </div>
+        </article>
+      </section>
+    </section>
+
+    <section class="admin-grid repartidores-grid" *ngIf="activeModule === 'repartidores'">
+      <section class="employee-list">
+        <div class="list-header">
+          <div>
+            <p class="eyebrow">Equipo delivery</p>
+            <h3>Repartidores registrados</h3>
+          </div>
+          <input type="search" [(ngModel)]="repartidorSearch" (input)="applyRepartidorSearch()" placeholder="Buscar repartidor">
+        </div>
+
+        <p *ngIf="message" class="success">{{ message }}</p>
+        <p *ngIf="error" class="error">{{ error }}</p>
+
+        <p class="empty" *ngIf="!loading && filteredRepartidores.length === 0">No hay repartidores con ese filtro.</p>
+
+        <article class="employee-item" *ngFor="let repartidor of filteredRepartidores">
+          <div class="avatar">{{ repartidor.firstname.charAt(0) }}{{ repartidor.lastname.charAt(0) }}</div>
+          <div class="employee-info">
+            <h4>{{ repartidor.firstname }} {{ repartidor.lastname }}</h4>
+            <p>{{ repartidor.numeroDocumento }} · Repartidor</p>
+            <small>{{ repartidor.email }} <span *ngIf="repartidor.phone">· {{ repartidor.phone }}</span></small>
+          </div>
+          <span class="status">REPARTIDOR</span>
+          <div class="row-actions">
+            <button type="button" class="danger" (click)="eliminarRepartidor(repartidor)">Eliminar</button>
+          </div>
+        </article>
+      </section>
+    </section>
+
+    <section class="analytics-panel" *ngIf="activeModule === 'analiticas'">
+      <div class="form-header">
+        <div>
+          <p class="eyebrow">Analíticas</p>
+          <h3>Préstamos, devoluciones y multas</h3>
+        </div>
+        <button type="button" class="ghost" (click)="loadAnalytics()" [disabled]="loadingAnalytics">
+          {{ loadingAnalytics ? 'Actualizando...' : 'Actualizar' }}
+        </button>
+      </div>
+
+      <p *ngIf="analyticsError" class="error">{{ analyticsError }}</p>
+
+      <div class="analytics-summary" *ngIf="analytics">
+        <article>
+          <span>Préstamos registrados</span>
+          <strong>{{ analytics.totalPrestamos }}</strong>
+        </article>
+        <article>
+          <span>Devoluciones registradas</span>
+          <strong>{{ analytics.totalDevoluciones }}</strong>
+        </article>
+        <article>
+          <span>Multas generadas</span>
+          <strong>{{ analytics.totalMultas }}</strong>
+        </article>
+        <article>
+          <span>Multas pendientes</span>
+          <strong>{{ formatMoney(analytics.montoMultasPendientes) }}</strong>
+        </article>
+        <article>
+          <span>Multas pagadas</span>
+          <strong>{{ formatMoney(analytics.montoMultasPagadas) }}</strong>
+        </article>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-head">
+          <div>
+            <p class="eyebrow">Rango escogido</p>
+            <h4>Estadística del rango</h4>
+          </div>
+          <div class="analytics-range">
+            <label>
+              Desde
+              <input type="date" [(ngModel)]="analyticsStartDate">
+            </label>
+            <label>
+              Hasta
+              <input type="date" [(ngModel)]="analyticsEndDate">
+            </label>
+            <button type="button" class="ghost" (click)="applyAnalyticsRange()" [disabled]="loadingAnalytics">
+              Aplicar rango
+            </button>
+          </div>
+        </div>
+        <div class="chart-box" *ngIf="analytics && analytics.mensual.length > 0">
+          <canvas #analyticsChart></canvas>
+        </div>
+        <p class="empty" *ngIf="!loadingAnalytics && analytics && analytics.mensual.length === 0">Aún no hay actividad suficiente para graficar.</p>
+        <p class="empty" *ngIf="loadingAnalytics">Cargando analíticas...</p>
+      </div>
+    </section>
+
+    <section class="reports-panel" *ngIf="activeModule === 'reportes'">
+      <div class="form-header">
+        <div>
+          <p class="eyebrow">Reportes</p>
+          <h3>Exportar información</h3>
+        </div>
+      </div>
+
+      <p *ngIf="reportMessage" class="success">{{ reportMessage }}</p>
+
+      <div class="reports-grid">
+        <article class="report-card">
+          <div>
+            <p class="eyebrow">Resumen</p>
+            <h4>Estado general del sistema</h4>
+            <span>Usuarios, empleados, repartidores, administradores y disponibilidad de libros.</span>
+          </div>
+          <button type="button" class="primary-action" (click)="exportSummaryReport()">Exportar Excel</button>
+        </article>
+
+        <article class="report-card">
+          <div>
+            <p class="eyebrow">Personal</p>
+            <h4>Empleados registrados</h4>
+            <span>DNI, nombres, correo, teléfono, cargo y fecha de registro.</span>
+          </div>
+          <button type="button" class="primary-action" (click)="exportEmployeesReport()">Exportar Excel</button>
+        </article>
+
+        <article class="report-card">
+          <div>
+            <p class="eyebrow">Delivery</p>
+            <h4>Repartidores registrados</h4>
+            <span>DNI, nombres, correo, teléfono y fecha de registro.</span>
+          </div>
+          <button type="button" class="primary-action" (click)="exportRepartidoresReport()">Exportar Excel</button>
+        </article>
+
+        <article class="report-card">
+          <div>
+            <p class="eyebrow">Analíticas</p>
+            <h4>Préstamos, devoluciones y multas</h4>
+            <span>Totales según el rango seleccionado en la sección de analíticas.</span>
+          </div>
+          <button type="button" class="primary-action" (click)="exportAnalyticsReport()">Exportar Excel</button>
+        </article>
+      </div>
+    </section>
+
+    <section class="security-panel" *ngIf="activeModule === 'seguridad'">
+      <div class="form-header">
+        <div>
+          <p class="eyebrow">Seguridad</p>
+          <h3>Estado de acceso</h3>
+        </div>
+      </div>
+      <div class="security-grid">
+        <article>
+          <span>Autenticacion</span>
+          <strong>2FA</strong>
+          <small>Los usuarios validan acceso por correo.</small>
+        </article>
+        <article>
+          <span>Administradores activos</span>
+          <strong>{{ stats.administradores }}</strong>
+          <small>Cuentas con rol administrador.</small>
+        </article>
+      </div>
+    </section>
+    <section class="insights" *ngIf="activeModule === 'empleados'">
+      <article>
+        <span>Administradores activos</span>
+        <strong>{{ stats.administradores }}</strong>
+      </article>
+      <article>
+        <span>Inventario no disponible</span>
+        <strong>{{ stats.libros - stats.librosDisponibles }}</strong>
+      </article>
+      <article>
+        <span>Seguridad</span>
+        <strong>2FA</strong>
+      </article>
+    </section>
+  </section>
+</main>
+
+
+
+

@@ -1,0 +1,196 @@
+<main class="register-page">
+  <section class="card">
+    <div class="card-header">
+      <svg class="logo-emblem" viewBox="0 0 72 72" fill="none" aria-hidden="true">
+        <rect width="72" height="72" rx="14" fill="#8B0B1F"/>
+        <rect x="0" width="14" height="72" fill="#C8102E" opacity="0.5"/>
+        <rect x="58" width="14" height="72" fill="#C8102E" opacity="0.5"/>
+        <rect x="12" y="18" width="8" height="30" rx="2" fill="#fff"/>
+        <rect x="22" y="22" width="5" height="26" rx="1.5" fill="#f5c6c6"/>
+        <rect x="29" y="20" width="6" height="28" rx="2" fill="#fff"/>
+        <rect x="37" y="18" width="8" height="30" rx="2" fill="#f5c6c6"/>
+        <rect x="47" y="22" width="5" height="26" rx="1.5" fill="#fff"/>
+        <rect x="54" y="20" width="6" height="28" rx="2" fill="#f5c6c6"/>
+        <rect x="10" y="50" width="52" height="3" fill="#fff"/>
+        <path d="M20 18 Q36 10 52 18" stroke="#fff" stroke-width="1.5"/>
+      </svg>
+      <div class="logo-name">Biblioteca Nacional del Perú</div>
+      <div class="logo-sub">Registro de usuario</div>
+    </div>
+
+    <div class="progress-wrap" *ngIf="!successMessage">
+      <div class="progress-label">
+        <span>Progreso del registro</span>
+        <strong>Paso {{ currentStep }} de 3</strong>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" [style.width]="progressWidth"></div>
+      </div>
+    </div>
+
+    <div class="steps-nav" *ngIf="!successMessage">
+      <span class="step-dot" [class.active]="currentStep === 1" [class.done]="currentStep > 1">{{ currentStep > 1 ? '✓' : '1' }}</span>
+      <span class="step-line" [class.done]="currentStep > 1"></span>
+      <span class="step-dot" [class.active]="currentStep === 2" [class.done]="currentStep > 2">{{ currentStep > 2 ? '✓' : '2' }}</span>
+      <span class="step-line" [class.done]="currentStep > 2"></span>
+      <span class="step-dot" [class.active]="currentStep === 3">3</span>
+    </div>
+
+    <form class="card-body" [formGroup]="registerForm" (ngSubmit)="register()" *ngIf="!successMessage">
+      <p *ngIf="registerError" class="error-message">{{ registerError }}</p>
+
+      <div class="step-panel" *ngIf="currentStep === 1">
+        <div class="step-title">
+          <h3>Datos de identidad</h3>
+          <p>Ingresa tu número de documento y nombre completo</p>
+        </div>
+
+        <div class="form-group">
+          <label for="username">{{ documentLabel }}</label>
+          <div class="input-wrap">
+            <span class="input-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            </span>
+            <input id="username" type="text" formControlName="username" [placeholder]="documentPlaceholder" [maxlength]="documentMaxLength" inputmode="numeric" (input)="onlyNumbers('username')" autocomplete="username">
+          </div>
+          <div class="field-hint err" *ngIf="registerForm.controls.username.touched && registerForm.controls.username.invalid">DNI: 8 dígitos.</div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="firstname">Nombres</label>
+            <div class="input-wrap">
+              <span class="input-icon">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </span>
+              <input id="firstname" type="text" formControlName="firstname" placeholder="Tus nombres" autocomplete="given-name">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="lastname">Apellidos</label>
+            <div class="input-wrap">
+              <span class="input-icon">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </span>
+              <input id="lastname" type="text" formControlName="lastname" placeholder="Tus apellidos" autocomplete="family-name">
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-nav">
+          <button class="btn" type="button" (click)="nextStep()">Continuar</button>
+        </div>
+      </div>
+
+      <div class="step-panel" *ngIf="currentStep === 2">
+        <div class="step-title">
+          <h3>Datos de contacto</h3>
+          <p>Necesitamos un correo válido para activar tu cuenta</p>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Correo electrónico</label>
+          <div class="input-wrap">
+            <span class="input-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            </span>
+            <input id="email" type="email" formControlName="email" placeholder="correo@ejemplo.com" autocomplete="email">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="confirmEmail">Confirmar correo</label>
+          <div class="input-wrap">
+            <span class="input-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            </span>
+            <input id="confirmEmail" type="email" formControlName="confirmEmail" placeholder="Repite tu correo" autocomplete="email">
+          </div>
+          <div class="field-hint err" *ngIf="registerForm.hasError('emailsMismatch') && registerForm.controls.confirmEmail.touched">Los correos no coinciden.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="phone">Teléfono <span>(opcional)</span></label>
+          <div class="input-wrap">
+            <span class="input-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.14 13.5 19.79 19.79 0 0 1 1.08 4.87 2 2 0 0 1 3.05 2.69h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.09 10.1a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21 17.19z"/></svg>
+            </span>
+            <input id="phone" type="tel" formControlName="phone" placeholder="Ej: 999999999" inputmode="numeric" maxlength="9" (input)="onlyNumbers('phone')" autocomplete="tel">
+          </div>
+        </div>
+
+        <div class="btn-nav">
+          <button class="btn-outline" type="button" (click)="previousStep()">Atrás</button>
+          <button class="btn" type="button" (click)="nextStep()">Continuar</button>
+        </div>
+      </div>
+
+      <div class="step-panel" *ngIf="currentStep === 3">
+        <div class="step-title">
+          <h3>Crea tu contraseña</h3>
+          <p>Mínimo 8 caracteres con letras y números</p>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Contraseña</label>
+          <div class="input-wrap">
+            <span class="input-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </span>
+            <input id="password" [type]="showPassword ? 'text' : 'password'" formControlName="password" placeholder="********" autocomplete="new-password">
+            <button class="toggle-pass" type="button" (click)="showPassword = !showPassword" aria-label="Mostrar u ocultar contraseña">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <div class="password-meter visible">
+            <div class="meter-bars">
+              <span class="meter-bar" [class.fill-weak]="passwordScore >= 1"></span>
+              <span class="meter-bar" [class.fill-medium]="passwordScore >= 2"></span>
+              <span class="meter-bar" [class.fill-medium]="passwordScore >= 3"></span>
+              <span class="meter-bar" [class.fill-strong]="passwordScore >= 4"></span>
+            </div>
+            <div class="meter-label">{{ passwordLabel }}</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword">Confirmar contraseña</label>
+          <div class="input-wrap">
+            <span class="input-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </span>
+            <input id="confirmPassword" [type]="showConfirmPassword ? 'text' : 'password'" formControlName="confirmPassword" placeholder="********" autocomplete="new-password">
+            <button class="toggle-pass" type="button" (click)="showConfirmPassword = !showConfirmPassword" aria-label="Mostrar u ocultar confirmación">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <div class="field-hint err" *ngIf="registerForm.hasError('passwordsMismatch') && registerForm.controls.confirmPassword.touched">Las contraseñas no coinciden.</div>
+        </div>
+
+        <div class="btn-nav">
+          <button class="btn-outline" type="button" (click)="previousStep()">Atrás</button>
+          <button class="btn" type="submit" [class.loading]="loading" [disabled]="loading">
+            <span class="btn-text">{{ loading ? 'Creando...' : 'Crear cuenta' }}</span>
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <div class="exito-panel" *ngIf="successMessage">
+      <div class="exito-icono">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h3>Cuenta creada</h3>
+      <p>{{ successMessage }}</p>
+      <button class="btn-ir" type="button" (click)="goToLogin()">Ir al inicio de sesión</button>
+    </div>
+
+    <div class="card-footer">
+      <div class="divider"></div>
+      <button type="button" class="back" (click)="goToLogin()">¿Ya tienes cuenta? Inicia sesión</button>
+    </div>
+  </section>
+</main>
+
+
+

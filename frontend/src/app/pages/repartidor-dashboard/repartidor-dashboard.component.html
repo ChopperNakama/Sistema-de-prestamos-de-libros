@@ -1,0 +1,299 @@
+<main class="courier-page">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">R</div>
+      <div>
+        <h1>BNP Delivery</h1>
+        <p>Panel repartidor</p>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button type="button" [class.active]="viewMode === 'ACTIVE'" (click)="showActiveDeliveries()">Entregas asignadas</button>
+      <button type="button" [class.active]="viewMode === 'HISTORY'" (click)="showHistory()">Historial</button>
+      <button type="button" (click)="refresh()">Actualizar lista</button>
+    </nav>
+
+    <button type="button" class="logout" (click)="logout()">Cerrar sesion</button>
+  </aside>
+
+  <section class="workspace">
+    <header class="topbar" [class.account-topbar]="viewMode === 'ACCOUNT'">
+      <div>
+        <ng-container *ngIf="viewMode !== 'ACCOUNT'">
+          <p class="eyebrow">Ruta de entregas</p>
+          <h2>{{ viewMode === 'ACTIVE' ? 'Entregas asignadas' : 'Historial de entregas' }}</h2>
+        </ng-container>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="courier-chip" (click)="showAccount()" [class.active]="viewMode === 'ACCOUNT'">
+          <span class="courier-avatar">{{ accountInitials }}</span>
+          <span>{{ accountName }}</span>
+        </button>
+        <div class="date">{{ today | date:'dd/MM/yyyy' }}</div>
+      </div>
+    </header>
+
+    <section class="metrics" *ngIf="viewMode === 'ACTIVE'">
+      <article>
+        <span>Total asignadas</span>
+        <strong>{{ deliveries.length }}</strong>
+      </article>
+      <article>
+        <span>Por recoger</span>
+        <strong>{{ pendingCount }}</strong>
+      </article>
+      <article>
+        <span>En ruta</span>
+        <strong>{{ inProgressCount }}</strong>
+      </article>
+    </section>
+
+    <section class="route-card" *ngIf="viewMode === 'ACTIVE'">
+      <div>
+        <span>Estado del repartidor</span>
+        <strong>{{ stateLoading ? 'Cargando...' : formatRouteState(routeState?.estadoOperativo) }}</strong>
+        <small *ngIf="isOnRoute">Mientras estes en ruta, no se te asignaran nuevos deliveries.</small>
+        <small *ngIf="!isOnRoute">Estas disponible para recibir nuevas asignaciones del bibliotecario.</small>
+      </div>
+      <div class="route-actions">
+        <button type="button" class="primary-route" (click)="markOnRoute()" [disabled]="!canStartRoute">
+          {{ updatingState && !isOnRoute ? 'Actualizando...' : 'Estoy en ruta' }}
+        </button>
+        <button type="button" (click)="markAtBase()" [disabled]="!isOnRoute || updatingState">
+          {{ updatingState && isOnRoute ? 'Actualizando...' : 'Estoy en base' }}
+        </button>
+      </div>
+    </section>
+
+    <section class="metrics" *ngIf="viewMode === 'HISTORY'">
+      <article>
+        <span>Total cerradas</span>
+        <strong>{{ history.length }}</strong>
+      </article>
+      <article>
+        <span>Entregadas/devueltas</span>
+        <strong>{{ deliveredHistoryCount }}</strong>
+      </article>
+      <article>
+        <span>Canceladas</span>
+        <strong>{{ canceledHistoryCount }}</strong>
+      </article>
+    </section>
+
+    <section class="account-panel" *ngIf="viewMode === 'ACCOUNT'">
+      <div class="account-hero-card">
+        <div class="account-avatar-large">{{ accountInitials }}</div>
+        <div>
+          <p class="eyebrow">Mi cuenta</p>
+          <h3>{{ accountName }}</h3>
+          <span>Repartidor BNP</span>
+        </div>
+      </div>
+
+      <div class="account-card">
+        <div class="account-card-title">
+          <div>
+            <p class="eyebrow">Perfil</p>
+            <h3>Información del repartidor</h3>
+          </div>
+        </div>
+
+        <p class="error" *ngIf="accountError">{{ accountError }}</p>
+        <p class="success" *ngIf="accountSuccess">{{ accountSuccess }}</p>
+        <p class="empty" *ngIf="accountLoading">Cargando datos personales...</p>
+
+        <div class="account-grid" *ngIf="!accountLoading && account">
+          <label>
+            Nombres
+            <div class="account-input-wrap">
+              <span class="account-input-icon">N</span>
+              <input type="text" [(ngModel)]="accountFirstname">
+            </div>
+          </label>
+          <label>
+            Apellidos
+            <div class="account-input-wrap">
+              <span class="account-input-icon">A</span>
+              <input type="text" [(ngModel)]="accountLastname">
+            </div>
+          </label>
+          <label>
+            DNI / documento
+            <div class="account-input-wrap">
+              <span class="account-input-icon">ID</span>
+              <input type="text" [value]="accountDocument" readonly>
+            </div>
+          </label>
+          <label>
+            Correo electronico
+            <div class="account-input-wrap">
+              <span class="account-input-icon">@</span>
+              <input type="email" [(ngModel)]="accountEmail">
+            </div>
+          </label>
+          <label class="account-field-wide">
+            Teléfono
+            <div class="account-input-wrap">
+              <span class="account-input-icon">T</span>
+              <input type="tel" [(ngModel)]="accountPhone">
+            </div>
+          </label>
+        </div>
+
+        <div class="account-actions" *ngIf="!accountLoading && account">
+          <button type="button" (click)="resetAccountForm()">Cancelar</button>
+          <button type="button" class="primary-route" (click)="saveAccount()" [disabled]="savingAccount">
+            {{ savingAccount ? 'Guardando...' : 'Guardar cambios' }}
+          </button>
+        </div>
+      </div>
+
+      <div class="account-card" *ngIf="!accountLoading && account">
+        <div class="account-card-title">
+          <div>
+            <p class="eyebrow">Seguridad</p>
+            <h3>Cambiar contraseña</h3>
+            <span>Usa una contraseña de al menos 8 caracteres.</span>
+          </div>
+        </div>
+
+        <div class="account-grid">
+          <label>
+            Contraseña actual
+            <input type="password" [(ngModel)]="currentPassword" autocomplete="current-password">
+          </label>
+          <label>
+            Nueva contraseña
+            <input type="password" [(ngModel)]="newPassword" placeholder="Mínimo 8 caracteres" autocomplete="new-password">
+          </label>
+          <label class="account-field-wide">
+            Confirmar contraseña
+            <input type="password" [(ngModel)]="confirmPassword" placeholder="Repite la contraseña" autocomplete="new-password">
+          </label>
+        </div>
+
+        <p class="error password-message" *ngIf="passwordError">{{ passwordError }}</p>
+        <p class="success password-message" *ngIf="passwordSuccess">{{ passwordSuccess }}</p>
+
+        <button type="button" class="primary-route password-action" (click)="changePassword()" [disabled]="savingPassword">
+          {{ savingPassword ? 'Actualizando...' : 'Actualizar contraseña' }}
+        </button>
+      </div>
+    </section>
+
+    <section class="toolbar" *ngIf="viewMode !== 'ACCOUNT'">
+      <div class="search-box">
+        <label for="deliverySearch">Buscar</label>
+        <input id="deliverySearch" type="search" [(ngModel)]="search" (input)="applyFilters()" placeholder="Usuario, distrito, libro o código">
+      </div>
+    </section>
+
+    <p class="error" *ngIf="error">{{ error }}</p>
+    <p class="error" *ngIf="stateError && viewMode === 'ACTIVE'">{{ stateError }}</p>
+    <p class="error" *ngIf="historyError && viewMode === 'HISTORY'">{{ historyError }}</p>
+    <p class="success" *ngIf="confirmSuccess && viewMode === 'ACTIVE'">{{ confirmSuccess }}</p>
+    <p class="empty" *ngIf="loading && viewMode === 'ACTIVE'">Cargando deliveries...</p>
+    <p class="empty" *ngIf="historyLoading && viewMode === 'HISTORY'">Cargando historial...</p>
+
+    <section class="delivery-list" *ngIf="!loading && viewMode === 'ACTIVE'">
+      <article class="delivery-item" *ngFor="let delivery of filteredDeliveries">
+        <div class="delivery-head">
+          <div>
+            <span class="code">#{{ delivery.idDelivery }} - Préstamo {{ delivery.idPrestamo }}</span>
+            <h3>{{ delivery.usuario || 'Usuario sin nombre' }}</h3>
+          </div>
+          <span class="status" [class.in-progress]="delivery.estado === 'EN_PROCESO_ENVIO'">
+            {{ formatStatus(delivery.estado) }}
+          </span>
+        </div>
+
+        <div class="delivery-grid">
+          <div>
+            <span>Libro</span>
+            <strong>{{ delivery.titulo }}</strong>
+            <small>Código: {{ delivery.codigoBarras }}</small>
+          </div>
+          <div>
+            <span>Dirección</span>
+            <strong>{{ delivery.direccion }}</strong>
+            <small>{{ delivery.distrito }} - {{ delivery.ciudad }}</small>
+          </div>
+          <div>
+            <span>Entrega</span>
+            <strong>{{ formatDate(delivery.fechaEntrega) }}</strong>
+            <small>{{ delivery.referencia || 'Sin referencia' }}</small>
+          </div>
+          <div>
+            <span>Contacto</span>
+            <strong>{{ delivery.telefono || 'Sin teléfono' }}</strong>
+            <small>Cliente</small>
+          </div>
+        </div>
+
+        <div class="delivery-confirm" *ngIf="canConfirmDelivery(delivery)">
+          <div>
+            <span>Código de entrega</span>
+            <small>Solicita al usuario el código que recibió por correo y que ve en su panel.</small>
+          </div>
+          <input
+            type="text"
+            inputmode="numeric"
+            maxlength="12"
+            [(ngModel)]="deliveryCodes[deliveryKey(delivery)]"
+            placeholder="Ej: 123456"
+          >
+          <button
+            type="button"
+            class="primary-route"
+            (click)="confirmDelivery(delivery)"
+            [disabled]="confirmingDeliveryKey === deliveryKey(delivery)"
+          >
+            {{ confirmingDeliveryKey === deliveryKey(delivery) ? 'Confirmando...' : 'Confirmar entrega' }}
+          </button>
+        </div>
+      </article>
+
+      <p class="empty" *ngIf="filteredDeliveries.length === 0">No tienes entregas asignadas.</p>
+    </section>
+
+    <section class="delivery-list" *ngIf="!historyLoading && viewMode === 'HISTORY'">
+      <article class="delivery-item" *ngFor="let delivery of filteredHistory">
+        <div class="delivery-head">
+          <div>
+            <span class="code">#{{ delivery.idDelivery }} - Préstamo {{ delivery.idPrestamo }}</span>
+            <h3>{{ delivery.usuario || 'Usuario sin nombre' }}</h3>
+          </div>
+          <span class="status done">
+            {{ formatStatus(delivery.estado) }}
+          </span>
+        </div>
+
+        <div class="delivery-grid">
+          <div>
+            <span>Libro</span>
+            <strong>{{ delivery.titulo }}</strong>
+            <small>Código: {{ delivery.codigoBarras }}</small>
+          </div>
+          <div>
+            <span>Dirección</span>
+            <strong>{{ delivery.direccion }}</strong>
+            <small>{{ delivery.distrito }} - {{ delivery.ciudad }}</small>
+          </div>
+          <div>
+            <span>{{ deliveryDateLabel(delivery) }}</span>
+            <strong>{{ formatDate(delivery.fechaEntrega) }}</strong>
+            <small>{{ delivery.referencia || 'Sin referencia' }}</small>
+          </div>
+          <div>
+            <span>Contacto</span>
+            <strong>{{ delivery.telefono || 'Sin teléfono' }}</strong>
+            <small>Cliente</small>
+          </div>
+        </div>
+      </article>
+
+      <p class="empty" *ngIf="filteredHistory.length === 0">Todavía no tienes entregas cerradas en el historial.</p>
+    </section>
+  </section>
+</main>

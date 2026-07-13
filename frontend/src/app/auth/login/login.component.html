@@ -1,0 +1,206 @@
+<main class="login-page">
+  <div class="bg-pattern" aria-hidden="true">
+    <div class="bg-stripe"></div>
+    <div class="bg-circle c1"></div>
+    <div class="bg-circle c2"></div>
+    <div class="bg-circle c3"></div>
+    <div class="bg-circle c4"></div>
+  </div>
+
+  <section class="login-card">
+    <div class="card-accent" aria-hidden="true">
+      <div class="accent-red"></div>
+      <div class="accent-white"></div>
+      <div class="accent-red2"></div>
+    </div>
+
+    <div class="logo-wrap">
+      <svg class="logo-emblem" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect width="72" height="72" rx="14" fill="#8B0B1F"/>
+        <rect x="0" y="0" width="14" height="72" fill="#C8102E" opacity="0.5"/>
+        <rect x="58" y="0" width="14" height="72" fill="#C8102E" opacity="0.5"/>
+        <rect x="12" y="18" width="8" height="30" rx="2" fill="#ffffff"/>
+        <rect x="22" y="22" width="5" height="26" rx="1.5" fill="#f5c6c6"/>
+        <rect x="29" y="20" width="6" height="28" rx="2" fill="#ffffff" opacity="0.9"/>
+        <rect x="37" y="18" width="8" height="30" rx="2" fill="#f5c6c6"/>
+        <rect x="47" y="22" width="5" height="26" rx="1.5" fill="#ffffff"/>
+        <rect x="54" y="20" width="6" height="28" rx="2" fill="#f5c6c6" opacity="0.9"/>
+        <rect x="10" y="50" width="52" height="3" rx="1.5" fill="#ffffff"/>
+        <path d="M20 18 Q36 10 52 18" stroke="#ffffff" stroke-width="1.5" fill="none" opacity="0.6"/>
+        <rect x="13" y="26" width="6" height="1" rx="0.5" fill="#C8102E" opacity="0.5"/>
+        <rect x="13" y="30" width="6" height="1" rx="0.5" fill="#C8102E" opacity="0.3"/>
+        <rect x="30" y="28" width="4" height="1" rx="0.5" fill="#C8102E" opacity="0.5"/>
+        <rect x="38" y="26" width="6" height="1" rx="0.5" fill="#8B0B1F" opacity="0.5"/>
+      </svg>
+
+      <h1 class="logo-name">Biblioteca Nacional del Perú</h1>
+      <p class="logo-sub">Sistema de acceso</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="login()" *ngIf="!twoFactorPending && !recoveryMode">
+      <p *ngIf="loginError" class="error-message">{{ loginError }}</p>
+
+      <div class="form-group">
+        <label for="usuario">DNI o correo</label>
+        <div class="input-wrap">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          <input formControlName="username" type="text" id="usuario" placeholder="Ej: 12345678 o correo@dominio.com" autocomplete="username" (input)="normalizeLoginIdentifier()">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Contraseña</label>
+        <div class="input-wrap">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <input formControlName="password" [type]="showPassword ? 'text' : 'password'" id="password" placeholder="password" autocomplete="current-password">
+          <button type="button" class="eye-btn" (click)="showPassword = !showPassword" aria-label="Mostrar u ocultar contraseña">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="forgot"><a href="#" (click)="showRecovery(); $event.preventDefault()">¿Olvidaste tu contraseña?</a></div>
+
+      <button type="submit" class="btn-primary" [disabled]="loading">
+        {{ loading ? 'Verificando...' : 'Iniciar sesión' }}
+      </button>
+    </form>
+
+    <form [formGroup]="codeForm" (ngSubmit)="verifyCode()" *ngIf="twoFactorPending && !recoveryMode">
+      <p *ngIf="loginError" class="error-message">{{ loginError }}</p>
+      <p *ngIf="loginInfo" class="info-message">{{ loginInfo }}</p>
+
+      <div class="form-group">
+        <label for="code">Código de autenticación</label>
+        <div class="input-wrap">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <input formControlName="code" type="text" id="code" placeholder="123456" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary" [disabled]="loading">
+        {{ loading ? 'Validando...' : 'Validar código' }}
+      </button>
+      <button type="button" class="btn-secondary two-factor-cancel" (click)="cancelTwoFactor()">Cambiar DNI o contraseña</button>
+    </form>
+
+    <section class="recovery-panel" *ngIf="recoveryMode">
+      <div class="icono-principal" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#B00020" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
+
+      <h2 class="recovery-title">¿Olvidaste tu contraseña?</h2>
+      <p class="recovery-desc" *ngIf="!recoveryCodeSent">Ingresa tu DNI o correo y te enviaremos un código para restablecer tu acceso.</p>
+      <p class="recovery-desc" *ngIf="recoveryCodeSent">Escribe el código que llegó a tu correo y crea una contraseña nueva.</p>
+
+      <p *ngIf="recoveryError" class="error-message">{{ recoveryError }}</p>
+      <p *ngIf="recoveryInfo" class="info-message">{{ recoveryInfo }}</p>
+
+      <form [formGroup]="recoveryForm" (ngSubmit)="requestPasswordReset()" *ngIf="!recoveryCodeSent">
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab-btn" [class.active]="recoveryType === 'dni'" (click)="setRecoveryType('dni')">DNI</button>
+          <button type="button" class="tab-btn" [class.active]="recoveryType === 'email'" (click)="setRecoveryType('email')">Correo electrónico</button>
+        </div>
+
+        <div class="form-group" *ngIf="recoveryType === 'dni'">
+          <label for="recoveryDni">Número de DNI</label>
+          <div class="input-wrap">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
+            </svg>
+            <input formControlName="dni" type="tel" id="recoveryDni" maxlength="8" placeholder="Ej: 12345678" inputmode="numeric" autocomplete="username" (input)="onlyRecoveryDni()">
+          </div>
+        </div>
+
+        <div class="form-group" *ngIf="recoveryType === 'email'">
+          <label for="recoveryEmail">Correo electrónico</label>
+          <div class="input-wrap">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+            </svg>
+            <input formControlName="email" type="email" id="recoveryEmail" placeholder="Ej: nombre@correo.com" autocomplete="email">
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" [disabled]="loading">
+          {{ loading ? 'Enviando...' : 'Enviar código de recuperación' }}
+        </button>
+      </form>
+
+      <form [formGroup]="resetPasswordForm" (ngSubmit)="updatePassword()" *ngIf="recoveryCodeSent">
+        <div class="form-group">
+          <label for="resetCode">Código de recuperación</label>
+          <div class="input-wrap">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <input formControlName="code" type="text" id="resetCode" placeholder="123456" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="newPassword">Nueva contraseña</label>
+          <div class="input-wrap">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <input formControlName="password" [type]="showNewPassword ? 'text' : 'password'" id="newPassword" placeholder="Mínimo 8 caracteres" autocomplete="new-password">
+            <button type="button" class="eye-btn" (click)="showNewPassword = !showNewPassword" aria-label="Mostrar u ocultar nueva contraseña">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="confirmNewPassword">Confirmar contraseña</label>
+          <div class="input-wrap">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <input formControlName="confirmPassword" type="password" id="confirmNewPassword" placeholder="Repite la contraseña" autocomplete="new-password">
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" [disabled]="loading">
+          {{ loading ? 'Actualizando...' : 'Actualizar contraseña' }}
+        </button>
+        <button type="button" class="btn-secondary two-factor-cancel" (click)="recoveryCodeSent = false; resetPasswordForm.reset()">Solicitar otro código</button>
+      </form>
+
+      <button type="button" class="back-link" (click)="backToLogin()">Volver al inicio de sesión</button>
+    </section>
+
+    <div class="divider" *ngIf="!twoFactorPending && !recoveryMode">
+      <div class="divider-line"></div>
+      <span>o</span>
+      <div class="divider-line"></div>
+    </div>
+
+    <button type="button" class="btn-secondary" (click)="goToRegister()" *ngIf="!twoFactorPending && !recoveryMode">Crear cuenta nueva</button>
+
+
+  </section>
+</main>
+
+

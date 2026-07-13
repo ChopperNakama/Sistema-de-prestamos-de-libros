@@ -1,0 +1,24 @@
+<main class="verify-page">
+  <section class="verify-card">
+    <div class="verify-body">
+      <div class="verify-icon" *ngIf="loading">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#B00020" stroke-width="2" class="spin">
+          <circle cx="12" cy="12" r="10" stroke-dasharray="31.4 31.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="verify-icon verify-success" *ngIf="success">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <div class="verify-icon verify-error" *ngIf="!loading && !success">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </div>
+      <h3>{{ loading ? 'Verificando...' : success ? 'Correo verificado' : 'Error de verificación' }}</h3>
+      <p>{{ message }}</p>
+      <button type="button" class="btn" *ngIf="!loading" (click)="goToLogin()">Ir al inicio de sesion</button>
+    </div>
+  </section>
+</main>
